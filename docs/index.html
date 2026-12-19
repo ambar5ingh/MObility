@@ -62,9 +62,9 @@
           </div>
           <label class="dd"><span class="dd-l">Vehicle segment <button class="info" data-info="segment">i</button></span><select id="seg">
             <option value="all">All vehicles</option><option value="2w">Two-wheelers</option><option value="3w">Three-wheelers &amp; e-rickshaws</option><option value="4w">Cars &amp; passenger 4W</option><option value="bus">Buses</option><option value="goods">Trucks &amp; goods vehicles</option></select></label>
-          <div class="dd"><span class="dd-l">Focus state or district</span>
+          <div class="dd"><span class="dd-l">Search (cities fly to street level)</span>
             <div class="search-wrap">
-              <input class="search" id="search" placeholder="Search a state or district…" autocomplete="off" aria-label="Search">
+              <input class="search" id="search" placeholder="Search a city, district or state…" autocomplete="off" aria-label="Search">
               <div class="search-results" id="search-results" hidden></div>
             </div>
           </div>
@@ -142,7 +142,7 @@
     </aside>
     <button class="drawer-open" id="drawer-open" hidden>Profile &amp; rankings</button>
 
-    <div class="map-tools"><button id="btn-fit" title="Zoom to India">India</button><button id="btn-3d" title="Tilt the map">3D tilt</button><button id="btn-street" title="Fly to street level in a city">Street level: Bengaluru</button></div>
+    <div class="map-tools"><button id="btn-fit" title="Zoom to India">India</button><button id="btn-3d" title="Tilt the map">3D tilt</button><label class="city-jump"><span>Street level</span><select id="city-jump" aria-label="Fly to a city at street level"></select></label></div>
     <div class="map-legend" id="legend"></div>
     <div class="map-tip" id="tip" hidden></div>
   </section>

@@ -99,13 +99,17 @@ function initControls() {
   $('#ov-aq').onchange = () => { aqToggle(); ovSummary(); };
   $('#basemap').onchange = (e) => MM.setBase(e.target.value);
   $('#btn-3d').onclick = (e) => e.target.classList.toggle('on', MM.tilt());
-  $('#btn-street').onclick = flyStreet;
+  const MAJOR = ['Delhi', 'Mumbai', 'Bengaluru', 'Chennai', 'Kolkata', 'Hyderabad', 'Pune', 'Ahmedabad', 'Jaipur', 'Lucknow', 'Surat', 'Kochi', 'Chandigarh', 'Indore', 'Bhopal', 'Patna'];
+  const byName = Object.fromEntries(D.cities.map((c) => [c[0], c]));
+  const opt = (c) => `<option value="${esc(c[0])}">${esc(c[0])}</option>`;
+  $('#city-jump').innerHTML = `<option value="">Pick a city…</option><optgroup label="Major cities">${MAJOR.filter((n) => byName[n]).map((n) => opt(byName[n])).join('')}</optgroup><optgroup label="All cities (A–Z)">${[...D.cities].sort((x, y) => x[0].localeCompare(y[0])).map(opt).join('')}</optgroup>`;
+  $('#city-jump').onchange = (e) => { const c = byName[e.target.value]; if (c) MM.flyStreet(c[2], c[1]); };
   document.addEventListener('click', (e) => { const d = $('#overlays'); if (d.open && !d.contains(e.target)) d.open = false; });
   initSearch();
   initInfo();
 }
 const SSEGS = () => M.SEGS.filter((g) => !M.NAT_ONLY.includes(g));
-function flyStreet() { MM.flyStreet(77.6408, 12.9719); }
+function flyStreet() { const c = D.cities.find((x) => x[0] === 'Bengaluru'); MM.flyStreet(c ? c[2] : 77.6408, c ? c[1] : 12.9719); }
 function renderLegend2() { render(); }
 function syncLevers() {
   $('#scenario').value = P.scenario;
@@ -306,17 +310,19 @@ function topOps(pred) {
 }
 
 // ------------------------------------------------------------------ search
+const ALIAS = { Mysuru: 'mysore', Bengaluru: 'bangalore', Mumbai: 'bombay', Kolkata: 'calcutta', Chennai: 'madras', Mangaluru: 'mangalore', Belagavi: 'belgaum', Ballari: 'bellary', Vishakhapatnam: 'visakhapatnam vizag', Haora: 'howrah', Allahabad: 'prayagraj', Thiruvananthapuram: 'trivandrum', Kozhikode: 'calicut', Puducherry: 'pondicherry', Vadodara: 'baroda', Varanasi: 'banaras benares', Kalyan: 'dombivli' };
 function initSearch() {
   const inp = $('#search'), box = $('#search-results');
-  const items = [...Object.keys(stateProps).map((s) => ({ kind: 'state', key: s, label: s, sub: 'State' })), ...Object.values(distProps).map((p) => ({ kind: 'district', key: p.id, label: p.d, sub: p.st }))];
+  const items = [...D.cities.map((c) => ({ kind: 'city', key: c, label: c[0], alt: ALIAS[c[0]] || '', sub: 'City · street level' })), ...Object.keys(stateProps).map((s) => ({ kind: 'state', key: s, label: s, sub: 'State' })), ...Object.values(distProps).map((p) => ({ kind: 'district', key: p.id, label: p.d, sub: p.st }))];
   inp.oninput = () => {
     const q = inp.value.trim().toLowerCase();
     if (q.length < 2) { box.hidden = true; return; }
-    const hits = items.filter((i) => i.label.toLowerCase().includes(q)).slice(0, 10);
+    const hits = items.filter((i) => i.label.toLowerCase().includes(q) || (i.alt && i.alt.includes(q))).slice(0, 10);
     box.innerHTML = hits.map((h, i) => `<button data-i="${i}">${esc(h.label)} <span>${esc(h.sub)}</span></button>`).join('');
     box.hidden = !hits.length;
     $$('#search-results button').forEach((b) => (b.onclick = () => {
       const h = hits[+b.dataset.i]; box.hidden = true; inp.value = h.label;
+      if (h.kind === 'city') { MM.flyStreet(h.key[2], h.key[1]); return; }
       if (h.kind === 'district' && S.geo !== 'district') { S.geo = 'district'; $('#geo').value = 'district'; $('#geo').onchange({ target: $('#geo') }); }
       focusOn(h.kind, h.key);
     }));
