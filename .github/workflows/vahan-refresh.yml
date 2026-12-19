@@ -1,0 +1,60 @@
+# Pulls a fresh Vahan vintage (EV and all-fuel registrations by state and month for
+# 2W, 3W, cars, buses and goods vehicles) and commits it to pipeline/sources/.
+# Vahan has no API; the extractor replays the dashboard's JSF form one request per second.
+name: Refresh Vahan registrations
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 2 2 * *"   # 08:00 IST on the 2nd of every month
+  push:
+    branches: [main]
+    paths: [.github/workflows/vahan-refresh.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vahan-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe Vahan from this runner
+        run: |
+          curl -s -o /dev/null -w "Vahan dashboard HTTP %{http_code} in %{time_total}s\n" \
+            -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36" \
+            https://vahan.parivahan.gov.in/vahan4dashboard/vahan/view/reportview.xhtml || echo "Vahan unreachable"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch extractor (niranjan6030/ev-policy-impact, pinned)
+        run: |
+          git clone https://github.com/niranjan6030/ev-policy-impact /tmp/evp
+          git -C /tmp/evp checkout ${{ env.EVP_SHA }}
+          pip install requests pandas pyarrow PyYAML
+        env:
+          EVP_SHA: fc6e94b37c98147e248829fc612bc02e9ba9c1ac
+      - name: Extract EV and all-fuel registrations
+        working-directory: /tmp/evp
+        env:
+          PYTHONPATH: src
+        run: |
+          Y=2015-$(date +%Y)
+          G=TWO_WHEELER,THREE_WHEELER,CAR_PASSENGER,BUS,GOODS
+          python -m evpolicy.cli extract --years $Y --groups $G --fuel ELECTRIC
+          python -m evpolicy.cli extract --years $Y --groups $G --fuel ALL
+          python -m evpolicy.cli panel --all-states --out /tmp/vahan_panel.csv
+      - name: Commit the new vintage
+        run: |
+          mkdir -p pipeline/sources
+          cp /tmp/vahan_panel.csv pipeline/sources/vahan_panel.csv
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pipeline/sources/vahan_panel.csv
+          git diff --cached --quiet || git commit -m "Vahan refresh $(date +%Y-%m-%d)"
+          git pull --rebase -q && git push
