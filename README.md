@@ -7,7 +7,7 @@ Static web dashboard (MapLibre GL + deck.gl, no build step; street-level CARTO v
   - Vahan monthly state panel (`data/panel.csv` from github.com/niranjan6030/ev-policy-impact)
   - BEE charging stations (`backend/data/stations.json` from github.com/shrinivas-sn/ev-charging-stations-api)
   - Natural Earth 1:10m roads, railroads, populated places
-  - State and district boundaries from the India Agrivoltaics Dashboard
+  - State and district boundaries: INDIA_DISTRICTS.geojson from https://github.com/datta07/INDIAN-SHAPEFILES
 
 ```
 pip install -r pipeline/requirements.txt

@@ -85,7 +85,7 @@ export function renderSources(el) {
     ['snap', 'Electric buses and goods vehicles', 'India e-bus and e-truck registrations, CY2024–2025 (Vahan, as analysed by Autocar Pro).', A('https://www.autocarpro.in/analysis/ev-sales-in-india-hit-record-227-million-in-cy2025-all-4-segments-scale-new-highs-130452', 'Autocar Pro, Jan 2026')],
     ['snap', 'CEA CO₂ Baseline Database v20', 'Weighted average grid emission factor 0.727 tCO₂/MWh, FY 2023-24.', A('https://cea.nic.in/', 'Central Electricity Authority')],
     ['snap', 'Natural Earth 1:10m', 'Major roads, railways and populated places (cities with 300,000+ people).', A('https://www.naturalearthdata.com/', 'naturalearthdata.com')],
-    ['snap', 'State and district boundaries', 'Shared with the India Agrivoltaics Dashboard.', A('https://github.com/datta07/INDIAN-SHAPEFILES', 'datta07/INDIAN-SHAPEFILES')],
+    ['snap', 'State and district boundaries', 'INDIA_DISTRICTS GeoJSON (791 districts) from the INDIAN-SHAPEFILES collection by datta07; state outlines dissolved from the districts.', A('https://github.com/datta07/INDIAN-SHAPEFILES', 'github.com/datta07/INDIAN-SHAPEFILES')],
     ['snap', 'Reports and evidence', 'WRI India, CEEW, ITDP, NITI Aayog: see What works in India.', A('https://www.ceew.in/', 'CEEW') + ' · ' + A('https://wri-india.org/', 'WRI India') + ' · ' + A('https://www.niti.gov.in/sites/default/files/2025-08/Electric-Vehicles-WEB-LOW-Report.pdf', 'NITI Aayog EV report 2025')],
   ];
   const rt = [

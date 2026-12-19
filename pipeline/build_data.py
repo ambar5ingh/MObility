@@ -4,7 +4,7 @@ Inputs (paths passed on the command line, see README):
   --vahan     panel.csv : monthly Vahan EV + total registrations by state and segment
   --stations  stations.json : BEE public charging stations (parsed by ev-charging-stations-api)
   --ne        folder with Natural Earth ne_10m_roads / ne_10m_railroads / ne_10m_populated_places_simple
-  --geo       folder with states.geojson, districts.geojson, districts.json (from the Agrivoltaics dashboard)
+  --geo       folder with states.geojson, districts.geojson, districts.json (district boundaries from github.com/datta07/INDIAN-SHAPEFILES)
 """
 import argparse, csv, json, os, collections
 from shapely.geometry import shape, Point, mapping
