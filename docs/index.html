@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>India Sustainable Mobility Dashboard</title>
+<meta name="claude:search" content="An interactive map dashboard of India's shift to electric and sustainable transport. Users pick state or district layers for EV registrations, charging stations, roads and rail, compare 2030 scenarios and see CO2 avoided. Includes evidence cards, methodology and data source pages.">
+<meta name="description" content="State and district atlas of India's transport transition: Vahan EV registrations, public charging stations, roads and rail, 2030 scenarios and CO2 avoided.">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/app.css">
+<script src="vendor/leaflet/leaflet.js"></script>
+</head>
+<body>
+<div id="loading" class="loading">
+  <img src="assets/mark.svg" alt="" class="loading-hero">
+  <div class="loading-title">India Sustainable Mobility Dashboard</div>
+  <div class="load-track"><div id="load-bar"></div></div>
+  <div id="load-text">Loading Vahan registrations and charging stations…</div>
+</div>
+
+<div class="bg-grid"></div>
+<div class="bg-orb orb1"></div>
+<div class="bg-orb orb2"></div>
+
+<header class="site-header">
+  <a href="#/dashboard" class="brand" aria-label="India Sustainable Mobility Dashboard home">
+    <img src="assets/mark.svg" alt="" class="brand-mark">
+    <span class="brand-text"><b>Mobility India</b><span>EV Transition &amp; Emissions Atlas</span></span>
+  </a>
+  <nav class="main-nav" aria-label="Pages">
+    <a href="#/dashboard" data-page="dashboard">Map</a>
+    <a href="#/scenarios" data-page="scenarios">Scenarios 2030</a>
+    <a href="#/works" data-page="works">What works in India</a>
+    <a href="#/method" data-page="method">Methodology</a>
+    <a href="#/sources" data-page="sources">Data &amp; sources</a>
+  </nav>
+  <div class="header-meta">
+    <span class="pill" id="scen-pill">Scenario</span>
+    <button class="btn-ghost" id="btn-csv" title="Download state results as CSV">Download CSV</button>
+  </div>
+</header>
+
+<!-- ============================================================ MAP -->
+<main id="page-dashboard" class="page">
+  <section class="map-wrap">
+    <div id="map" aria-label="Map of India"></div>
+
+    <aside class="ctrl" id="ctrl" aria-label="Map controls">
+      <div class="ctrl-head">
+        <div><b>Explore the transition</b><span>Pick a layer, year and vehicle segment</span></div>
+        <button class="ctrl-min" id="ctrl-min" aria-label="Collapse panel" title="Collapse panel">–</button>
+      </div>
+      <div class="ctrl-body">
+        <div class="ctrl-group">
+          <div class="cg-t">What to map</div>
+          <label class="dd"><span class="dd-l">Choropleth layer <button class="info" data-info="layer">i</button></span><select id="layer"></select></label>
+          <div class="dd-row">
+            <label class="dd"><span class="dd-l">Geography</span><select id="geo"><option value="state">States</option><option value="district">Districts</option></select></label>
+            <label class="dd"><span class="dd-l">Year</span><select id="year"></select></label>
+          </div>
+          <label class="dd"><span class="dd-l">Vehicle segment <button class="info" data-info="segment">i</button></span><select id="seg">
+            <option value="all">All (2W + 3W + cars)</option><option value="2w">Two-wheelers</option><option value="3w">Three-wheelers &amp; e-rickshaws</option><option value="4w">Cars &amp; passenger 4W</option></select></label>
+          <div class="dd"><span class="dd-l">Focus state or district</span>
+            <div class="search-wrap">
+              <input class="search" id="search" placeholder="Search a state or district…" autocomplete="off" aria-label="Search">
+              <div class="search-results" id="search-results" hidden></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="cg-t">Scenario to 2030</div>
+          <label class="dd"><span class="dd-l">Pathway <button class="info" data-info="scenario">i</button></span><select id="scenario"></select></label>
+          <div class="sub" id="scen-ex"></div>
+        </div>
+
+        <details class="ctrl-more">
+          <summary>Emissions levers</summary>
+          <div class="dd-row">
+            <label class="dd"><span class="dd-l">Grid factor today <button class="info" data-info="ef">i</button></span><select id="ef" data-range="0.40,0.90,0.01" data-dec="2" data-unit=" t/MWh"></select></label>
+            <label class="dd"><span class="dd-l">Grid factor 2030</span><select id="ef30" data-range="0.30,0.85,0.01" data-dec="2" data-unit=" t/MWh"></select></label>
+          </div>
+          <div class="dd-row">
+            <label class="dd"><span class="dd-l">Grid + charging loss <button class="info" data-info="loss">i</button></span><select id="loss" data-range="5,30,1" data-dec="0" data-unit=" %"></select></label>
+            <label class="dd"><span class="dd-l">Fuel upstream (WTT) <button class="info" data-info="wtt">i</button></span><select id="wtt" data-range="0,30,1" data-dec="0" data-unit=" %"></select></label>
+          </div>
+          <div class="dd-row">
+            <label class="dd"><span class="dd-l">2W km / year</span><select id="vkt2" data-range="4000,15000,500" data-dec="0" data-unit=" km"></select></label>
+            <label class="dd"><span class="dd-l">3W km / year</span><select id="vkt3" data-range="10000,45000,1000" data-dec="0" data-unit=" km"></select></label>
+          </div>
+          <div class="dd-row">
+            <label class="dd"><span class="dd-l">Car km / year</span><select id="vkt4" data-range="6000,30000,1000" data-dec="0" data-unit=" km"></select></label>
+            <label class="dd"><span class="dd-l">3W displacing ICE <button class="info" data-info="disp3">i</button></span><select id="disp3" data-range="20,100,5" data-dec="0" data-unit=" %"></select></label>
+          </div>
+          <div class="scen-custom" id="scen-custom" hidden>Levers changed from defaults. <button class="linkbtn" id="btn-reset">Reset</button></div>
+        </details>
+      </div>
+      <div class="ctrl-foot" id="scope-line"></div>
+    </aside>
+
+    <div class="kpis" id="kpis"></div>
+    <div class="ov-box"><div class="ov-t">Map layers</div>
+      <details class="multi" id="overlays">
+        <summary><span id="ov-sum">Charging stations</span></summary>
+        <div class="multi-list">
+          <label><input type="checkbox" id="ov-chg" checked> Public charging stations (BEE)</label>
+          <label style="padding-left:20px"><input type="checkbox" id="ov-chg-fast"> Only fast DC (≥ 50 kW)</label>
+          <label style="padding-left:20px"><input type="checkbox" id="ov-chg-car"> Only car-capable</label>
+          <label><input type="checkbox" id="ov-nh" checked> Highways &amp; major roads</label>
+          <label><input type="checkbox" id="ov-rail"> Railways</label>
+          <label><input type="checkbox" id="ov-city" checked> Cities (300k+)</label>
+          <label><input type="checkbox" id="ov-aq"> <span><span class="live-dot"></span>Live air quality (PM2.5)</span></label>
+          <label><input type="checkbox" id="ov-base"> Street basemap</label>
+        </div>
+      </details>
+    </div>
+
+    <aside class="drawer" id="drawer" aria-label="State profile and rankings">
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="profile" class="active">Profile</button>
+        <button role="tab" data-tab="rank">Rankings</button>
+        <button class="drawer-x" id="drawer-x" aria-label="Close">×</button>
+      </div>
+      <div class="panel-body">
+        <div class="tab-pane active" id="tab-profile"></div>
+        <div class="tab-pane" id="tab-rank"></div>
+      </div>
+    </aside>
+    <button class="drawer-open" id="drawer-open" hidden>Profile &amp; rankings</button>
+
+    <div class="map-tools"><button id="btn-fit" title="Zoom to India">Reset view</button></div>
+    <div class="map-legend" id="legend"></div>
+    <div class="map-tip" id="tip" hidden></div>
+  </section>
+</main>
+
+<!-- ============================================================ SCENARIOS -->
+<main id="page-scenarios" class="page page-scroll">
+  <div class="page-wrap wide">
+    <div class="hero hero-sm">
+      <h1 class="hero-title">Scenarios to 2030: <span class="gradient-text">EV sales, fleet and CO₂ avoided</span></h1>
+      <p class="hero-sub">Each state starts from its own 2025 Vahan EV share by segment and moves towards the pathway's national 2030 target. Fleet is built from registrations with segment lifetimes; CO₂ avoided compares each EV with the petrol or CNG vehicle it replaces, on a grid that cleans up towards the 2030 factor you set.</p>
+    </div>
+    <div class="sc-grid">
+      <aside class="card ctrl-like" id="sc-controls"></aside>
+      <div>
+        <div class="kpis sc-kpis" id="sc-kpis"></div>
+        <div class="card"><h2>EV share of new registrations, India</h2><div class="chart-legend" id="sc-leg1"></div><svg class="sc-chart" id="sc-share"></svg></div>
+        <div class="card"><h2>CO₂ avoided per year by EV fleet, India (Mt CO₂)</h2><div class="chart-legend" id="sc-leg2"></div><svg class="sc-chart" id="sc-co2"></svg></div>
+        <div class="card"><h2>By state in 2030</h2><div class="tbl-wrap" id="sc-table"></div></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<main id="page-works" class="page page-scroll"><div class="page-wrap wide" id="works-body"></div></main>
+<main id="page-method" class="page page-scroll"><div class="page-wrap" id="method-body"></div></main>
+<main id="page-sources" class="page page-scroll"><div class="page-wrap" id="sources-body"></div></main>
+
+<div id="popover" class="popover" role="dialog" hidden></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
