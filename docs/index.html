@@ -9,10 +9,11 @@
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
 <link rel="stylesheet" href="css/app.css">
-<script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/maplibre/maplibre-gl.js"></script>
+<script src="vendor/deck/deck.min.js"></script>
 </head>
 <body>
 <div id="loading" class="loading">
@@ -22,9 +23,6 @@
   <div id="load-text">Loading Vahan registrations and charging stations…</div>
 </div>
 
-<div class="bg-grid"></div>
-<div class="bg-orb orb1"></div>
-<div class="bg-orb orb2"></div>
 
 <header class="site-header">
   <a href="#/dashboard" class="brand" aria-label="India Sustainable Mobility Dashboard home">
@@ -63,7 +61,7 @@
             <label class="dd"><span class="dd-l">Year</span><select id="year"></select></label>
           </div>
           <label class="dd"><span class="dd-l">Vehicle segment <button class="info" data-info="segment">i</button></span><select id="seg">
-            <option value="all">All (2W + 3W + cars)</option><option value="2w">Two-wheelers</option><option value="3w">Three-wheelers &amp; e-rickshaws</option><option value="4w">Cars &amp; passenger 4W</option></select></label>
+            <option value="all">All vehicles</option><option value="2w">Two-wheelers</option><option value="3w">Three-wheelers &amp; e-rickshaws</option><option value="4w">Cars &amp; passenger 4W</option><option value="bus">Buses</option><option value="goods">Trucks &amp; goods vehicles</option></select></label>
           <div class="dd"><span class="dd-l">Focus state or district</span>
             <div class="search-wrap">
               <input class="search" id="search" placeholder="Search a state or district…" autocomplete="off" aria-label="Search">
@@ -96,6 +94,10 @@
             <label class="dd"><span class="dd-l">Car km / year</span><select id="vkt4" data-range="6000,30000,1000" data-dec="0" data-unit=" km"></select></label>
             <label class="dd"><span class="dd-l">3W displacing ICE <button class="info" data-info="disp3">i</button></span><select id="disp3" data-range="20,100,5" data-dec="0" data-unit=" %"></select></label>
           </div>
+          <div class="dd-row">
+            <label class="dd"><span class="dd-l">Bus km / year</span><select id="vktb" data-range="30000,100000,5000" data-dec="0" data-unit=" km"></select></label>
+            <label class="dd"><span class="dd-l">Truck km / year</span><select id="vktg" data-range="15000,100000,5000" data-dec="0" data-unit=" km"></select></label>
+          </div>
           <div class="scen-custom" id="scen-custom" hidden>Levers changed from defaults. <button class="linkbtn" id="btn-reset">Reset</button></div>
         </details>
       </div>
@@ -103,18 +105,26 @@
     </aside>
 
     <div class="kpis" id="kpis"></div>
-    <div class="ov-box"><div class="ov-t">Map layers</div>
+    <div class="ov-box"><div class="ov-t">Basemap &amp; layers</div>
+      <label class="dd" style="margin-bottom:6px"><select id="basemap" aria-label="Basemap">
+        <option value="dark">Dark streets (Uber style)</option><option value="streets">Colour streets</option><option value="light">Light streets</option><option value="none">No basemap</option></select></label>
       <details class="multi" id="overlays">
         <summary><span id="ov-sum">Charging stations</span></summary>
         <div class="multi-list">
-          <label><input type="checkbox" id="ov-chg" checked> Public charging stations (BEE)</label>
+          <div class="grp">Charging (BEE, Oct 2025)</div>
+          <label><input type="checkbox" id="ov-chg" checked> Public charging stations</label>
           <label style="padding-left:20px"><input type="checkbox" id="ov-chg-fast"> Only fast DC (≥ 50 kW)</label>
           <label style="padding-left:20px"><input type="checkbox" id="ov-chg-car"> Only car-capable</label>
-          <label><input type="checkbox" id="ov-nh" checked> Highways &amp; major roads</label>
+          <label><input type="checkbox" id="ov-hex"> 3D charger density (hexagons)</label>
+          <label><input type="checkbox" id="ov-heat"> Charger heatmap</label>
+          <div class="grp">Transport network</div>
+          <label><input type="checkbox" id="ov-nh" checked> National corridors (highways)</label>
           <label><input type="checkbox" id="ov-rail"> Railways</label>
-          <label><input type="checkbox" id="ov-city" checked> Cities (300k+)</label>
+          <label><input type="checkbox" id="ov-bldg"> 3D buildings (zoom in)</label>
+          <div class="grp">Context</div>
+          <label><input type="checkbox" id="ov-choro" checked> Choropleth (left panel layer)</label>
+          <label><input type="checkbox" id="ov-city"> Major cities</label>
           <label><input type="checkbox" id="ov-aq"> <span><span class="live-dot"></span>Live air quality (PM2.5)</span></label>
-          <label><input type="checkbox" id="ov-base"> Street basemap</label>
         </div>
       </details>
     </div>
@@ -132,7 +142,7 @@
     </aside>
     <button class="drawer-open" id="drawer-open" hidden>Profile &amp; rankings</button>
 
-    <div class="map-tools"><button id="btn-fit" title="Zoom to India">Reset view</button></div>
+    <div class="map-tools"><button id="btn-fit" title="Zoom to India">India</button><button id="btn-3d" title="Tilt the map">3D tilt</button><button id="btn-street" title="Fly to street level in a city">Street level: Bengaluru</button></div>
     <div class="map-legend" id="legend"></div>
     <div class="map-tip" id="tip" hidden></div>
   </section>
@@ -141,8 +151,8 @@
 <!-- ============================================================ SCENARIOS -->
 <main id="page-scenarios" class="page page-scroll">
   <div class="page-wrap wide">
-    <div class="hero hero-sm">
-      <h1 class="hero-title">Scenarios to 2030: <span class="gradient-text">EV sales, fleet and CO₂ avoided</span></h1>
+    <div class="hero">
+      <div class="hero-kicker">Scenarios</div><h1 class="hero-title">Scenarios to 2030: EV sales, fleet and CO₂ avoided</h1>
       <p class="hero-sub">Each state starts from its own 2025 Vahan EV share by segment and moves towards the pathway's national 2030 target. Fleet is built from registrations with segment lifetimes; CO₂ avoided compares each EV with the petrol or CNG vehicle it replaces, on a grid that cleans up towards the 2030 factor you set.</p>
     </div>
     <div class="sc-grid">
@@ -151,6 +161,7 @@
         <div class="kpis sc-kpis" id="sc-kpis"></div>
         <div class="card"><h2>EV share of new registrations, India</h2><div class="chart-legend" id="sc-leg1"></div><svg class="sc-chart" id="sc-share"></svg></div>
         <div class="card"><h2>CO₂ avoided per year by EV fleet, India (Mt CO₂)</h2><div class="chart-legend" id="sc-leg2"></div><svg class="sc-chart" id="sc-co2"></svg></div>
+        <div class="card"><h2>Buses and trucks, India</h2><div class="tbl-wrap" id="sc-hd"></div></div>
         <div class="card"><h2>By state in 2030</h2><div class="tbl-wrap" id="sc-table"></div></div>
       </div>
     </div>
@@ -161,6 +172,7 @@
 <main id="page-method" class="page page-scroll"><div class="page-wrap" id="method-body"></div></main>
 <main id="page-sources" class="page page-scroll"><div class="page-wrap" id="sources-body"></div></main>
 
+<footer class="footer" id="footer" hidden></footer>
 <div id="popover" class="popover" role="dialog" hidden></div>
 <script type="module" src="js/app.js"></script>
 </body>

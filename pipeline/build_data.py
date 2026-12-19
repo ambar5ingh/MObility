@@ -57,11 +57,13 @@ def vname(v):
     if v in VAHAN2GEO:
         return VAHAN2GEO[v]
     return geo_names[v.lower()]
-SEG = {"TWO_WHEELER": 0, "THREE_WHEELER": 1, "CAR_PASSENGER": 2}
-vy = collections.defaultdict(lambda: collections.defaultdict(lambda: [0] * 6))
-vm = collections.defaultdict(lambda: [0] * 6)  # national monthly
+SEG = {"TWO_WHEELER": 0, "THREE_WHEELER": 1, "CAR_PASSENGER": 2, "BUS": 3, "GOODS": 4}
+seen = set()
+vy = collections.defaultdict(lambda: collections.defaultdict(lambda: [0] * 10))
+vm = collections.defaultdict(lambda: [0] * 10)  # national monthly
 for r in csv.DictReader(open(A.vahan)):
     s = SEG[r["vehicle_group"]]
+    seen.add(s)
     n = vname(r["state"])
     y = int(r["year"])
     e, t = int(r["ev"]), int(r["total"])
@@ -71,11 +73,17 @@ for r in csv.DictReader(open(A.vahan)):
     m[2 * s] += e
     m[2 * s + 1] += t
 years = sorted({y for n in vy for y in vy[n]})
+nseg = max(seen) + 1
+names = ["2w", "3w", "4w", "bus", "goods"][:nseg]
 vahan = {
     "years": years,
-    "cols": ["e2w", "t2w", "e3w", "t3w", "e4w", "t4w"],
-    "states": {n: {str(y): vy[n][y] for y in years} for n in sorted(vy)},
-    "monthly": {k: vm[k] for k in sorted(vm)},
+    "cols": [p + g for g in names for p in ("e", "t")],
+    "states": {n: {str(y): vy[n][y][:2 * nseg] for y in years} for n in sorted(vy)},
+    "monthly": {k: vm[k][:2 * nseg] for k in sorted(vm)},
+    # National electric bus and goods-vehicle registrations (Vahan, as reported by Autocar Pro,
+    # Jan 2026: CY2025 e-buses 4,395 (+15%), e-LGV 10,759 (+79%), e-HGV 565 (+152%); CY2024 derived
+    # from the growth rates). Used until the Vahan refresh workflow supplies state-level series.
+    "national_extra": {"bus": {"2024": 3822, "2025": 4395}, "goods": {"2024": 6234, "2025": 11324}},
 }
 dump("vahan.json", vahan)
 

@@ -26,7 +26,7 @@ export function renderWorks(el, V) {
     { tag: 'Not yet working', tag2: 'amber', big: '5% <small>of e-rickshaw target</small>', h: 'Where progress lags', p: 'E-rickshaws and e-carts reached only 5% of their FY25 PM E-DRIVE target, and e-buses remain a small share. On a grid still near 0.7 tCO₂/MWh, an EV’s climate benefit depends on how fast the grid cleans up; try the grid levers on the Scenarios page.', s: A('https://www.ceew.in/press-releases/pm-edrive-delivers-113-million-evs-half-subsidy-vehicle-compared-fame-ii-ceew', 'CEEW 2025') },
     { tag: 'Avoid & shift', tag2: 'navy', big: 'Walk, cycle, bus', h: 'Electrification is one lever of three', p: 'WRI’s work pairs e-buses with last-mile pedestrian infrastructure, street design and data-driven scheduling, and sets workforce targets so more women ride and work in public transport. Cleaner cars do not fix congestion; good buses and streets do.', s: A('https://www.wri.org/insights/india-electric-bus-expansion-small-cities', 'WRI, May 2025') + ' · ' + A('https://india-prod.wri.org/initiatives/powering-ev-shift-building-indias-charging-ecosystem', 'WRI India, charging ecosystem') },
   ];
-  el.innerHTML = `<div class="hero hero-sm"><h1 class="hero-title">What works in India: <span class="gradient-text">evidence for the transition</span></h1>
+  el.innerHTML = `<div class="hero"><div class="hero-kicker">Evidence</div><h1 class="hero-title">What works in India: evidence for the transition</h1>
     <p class="hero-sub">Short findings from WRI India, CEEW, ITDP and Vahan data on which policies and business models are moving Indian transport. Each card links to the source.</p></div>
     <div class="ww-grid">${cards.map((c) => `<div class="card ww"><span class="tag ${c.tag2 || ''}">${c.tag}</span><div class="big">${c.big}</div><h2>${c.h}</h2><p>${c.p}</p><div class="src">Source: ${c.s}</div></div>`).join('')}</div>`;
   // live numbers from the Vahan panel
@@ -41,7 +41,7 @@ export function renderWorks(el, V) {
 
 export function renderMethod(el, M) {
   const T = M.TECH, D = M.DEFAULTS;
-  el.innerHTML = `<div class="hero hero-sm"><h1 class="hero-title">Methodology</h1><p class="hero-sub">How registrations become a fleet, how the fleet becomes CO₂ avoided, and how the 2030 pathways are built. Every number can be changed with the levers.</p></div>
+  el.innerHTML = `<div class="hero"><div class="hero-kicker">How it is calculated</div><h1 class="hero-title">Methodology</h1><p class="hero-sub">How registrations become a fleet, how the fleet becomes CO₂ avoided, and how the 2030 pathways are built. Every number can be changed with the levers.</p></div>
   <div class="toc"><a href="#m-fleet">Fleet</a><a href="#m-co2">CO₂ avoided</a><a href="#m-scen">Scenarios</a><a href="#m-chg">Charging</a><a href="#m-lim">Limits</a></div>
   <div class="card" id="m-fleet"><h2>1. From Vahan registrations to EVs on the road</h2>
     <p>Monthly registrations by state and vehicle class are summed into three segments for each calendar year. The fleet in year <i>t</i> is all EVs registered in the last <i>L</i> years, where <i>L</i> is the segment lifetime (straight retirement).</p>
@@ -54,8 +54,10 @@ EF_grid(t) = EF_today for t ≤ 2025, then linear to EF_2030</div>
     <table class="tbl"><thead><tr><th>Segment</th><th>ICE comparator</th><th>ICE g CO₂/km (tailpipe)</th><th>EV kWh/km</th><th>km / year (default)</th></tr></thead><tbody>
       <tr><td>Two-wheeler</td><td>${T['2w'].iceLabel}</td><td>${T['2w'].ice}</td><td>${T['2w'].kwh}</td><td>${D.vkt2.toLocaleString('en-IN')}</td></tr>
       <tr><td>Three-wheeler</td><td>${T['3w'].iceLabel}</td><td>${T['3w'].ice}</td><td>${T['3w'].kwh}</td><td>${D.vkt3.toLocaleString('en-IN')} (× ${D.disp3}% displacing ICE)</td></tr>
-      <tr><td>Car</td><td>${T['4w'].iceLabel}</td><td>${T['4w'].ice}</td><td>${T['4w'].kwh}</td><td>${D.vkt4.toLocaleString('en-IN')}</td></tr></tbody></table>
-    <p>Petrol emits about 2.31 kg CO₂ per litre and CNG about 2.75 kg per kg when burned. Grid factor default ${D.ef} tCO₂/MWh is the CEA CO₂ Baseline Database v20 weighted average for FY 2023-24 (${A('https://www.saurenergy.com/solar-energy-news/ceas-co2-baseline-database-impact-of-re-on-indian-grid-emissions-intensity', 'reported Jan 2025')}); 2030 default ${D.ef30} reflects the renewable build-out and is a lever, not a forecast. Loss ${D.loss}% covers T&amp;D and charging. Upstream fuel +${D.wtt}%.</p>
+      <tr><td>Car</td><td>${T['4w'].iceLabel}</td><td>${T['4w'].ice}</td><td>${T['4w'].kwh}</td><td>${D.vkt4.toLocaleString('en-IN')}</td></tr>
+      <tr><td>Bus</td><td>${T.bus.iceLabel}</td><td>${T.bus.ice}</td><td>${T.bus.kwh}</td><td>${D.vktb.toLocaleString('en-IN')}</td></tr>
+      <tr><td>Truck / goods</td><td>${T.goods.iceLabel}</td><td>${T.goods.ice}</td><td>${T.goods.kwh}</td><td>${D.vktg.toLocaleString('en-IN')}</td></tr></tbody></table>
+    <p>Petrol emits about 2.31 kg CO₂ per litre, diesel 2.68 kg per litre and CNG about 2.75 kg per kg when burned. Grid factor default ${D.ef} tCO₂/MWh is the CEA CO₂ Baseline Database v20 weighted average for FY 2023-24 (${A('https://www.saurenergy.com/solar-energy-news/ceas-co2-baseline-database-impact-of-re-on-indian-grid-emissions-intensity', 'reported Jan 2025')}); 2030 default ${D.ef30} reflects the renewable build-out and is a lever, not a forecast. Loss ${D.loss}% covers T&amp;D and charging. Upstream fuel +${D.wtt}%.</p>
     <p><b>Benchmark.</b> WRI estimates about 10 Mt CO₂ avoided by Indian EVs from 2020 to 2024. With default levers this model gives about 5 Mt for 2020–2024 and a fleet of 5.4 million EVs at the end of 2024 (WRI: nearly 5 million). The CO₂ gap comes from conservative defaults: only 70% of e-3Ws are counted as replacing an ICE auto, buses and goods vehicles are excluded, and the grid factor is held at today's level for past years. Three-wheelers dominate because they drive 3–4× more than private vehicles.</p></div>
   <div class="card" id="m-scen"><h2>3. Scenarios to 2030</h2>
     <p>Total registrations in each state and segment grow at the market growth rate (default ${D.growth}%/yr). The EV share follows a smooth S-curve from its 2025 value to a 2030 value:</p>
@@ -69,7 +71,7 @@ relative position capped between 0.25× and 3× the national share</div>
     <p>Stations come from the Bureau of Energy Efficiency list of public charging stations (data to 26 October 2025), parsed into 29,184 stations by operator and coordinates. 104 stations with copied coordinates and a few outside India are dropped. Each station is assigned to a district by point-in-polygon. <i>Fast</i> means at least one connector of 50 kW or more; <i>car-capable</i> means a CCS2, CHAdeMO, Type 2 or Bharat connector usable by a four-wheeler. EVs per connector divides the 2025 EV fleet by public connectors, so it overstates the need where most charging happens at home.</p></div>
   <div class="card" id="m-lim"><h2>5. Limits</h2><ul>
     <li>Vahan does not cover Telangana for most years before 2024 and a few other states joined late, so their early fleet is undercounted. Vahan is revised as RTOs upload late records; this panel is the 2026 vintage.</li>
-    <li>Buses and goods vehicles are not yet in the panel; their CO₂ avoided is not counted.</li>
+    <li>Buses and goods vehicles use India totals from Vahan as reported for CY2024–2025 (Autocar Pro, Jan 2026), because Vahan refused connections from GitHub’s servers in December 2026. Their fleet starts in 2024 and has no state split until the refresh workflow runs from India.</li>
     <li>No scrappage curve, rebound effect or change in kilometres driven by fuel type. E-rickshaw displacement is uncertain, so it is a lever.</li>
     <li>Grid factor is national, not state-wise or hourly; actual benefits are larger where charging happens on solar-rich daytime grids.</li>
     <li>Roads and rail are Natural Earth 1:10m (major corridors only), not the full national highway network.</li></ul></div>`;
@@ -80,13 +82,14 @@ export function renderSources(el) {
     ['snap', 'Vahan dashboard (MoRTH)', 'Monthly EV and total registrations by state and vehicle class, 2015–2025, grouped into 2W, 3W and cars.', A('https://vahan.parivahan.gov.in/vahan4dashboard/', 'vahan.parivahan.gov.in') + ' · extracted by ' + A('https://github.com/niranjan6030/ev-policy-impact', 'niranjan6030/ev-policy-impact')],
     ['snap', 'BEE public charging stations', '29,184 public stations, 39,640 chargers, data to 26 Oct 2025; operator, power, connector and vehicle class.', A('https://beeindia.gov.in/', 'Bureau of Energy Efficiency') + ' · parsed by ' + A('https://github.com/shrinivas-sn/ev-charging-stations-api', 'shrinivas-sn/ev-charging-stations-api')],
     ['live', 'Open-Meteo Air Quality API', 'Current PM2.5, PM10 and NO₂ for 60 largest cities, fetched in your browser each time the layer is turned on (CAMS model, hourly).', A('https://open-meteo.com/en/docs/air-quality-api', 'open-meteo.com')],
+    ['snap', 'Electric buses and goods vehicles', 'India e-bus and e-truck registrations, CY2024–2025 (Vahan, as analysed by Autocar Pro).', A('https://www.autocarpro.in/analysis/ev-sales-in-india-hit-record-227-million-in-cy2025-all-4-segments-scale-new-highs-130452', 'Autocar Pro, Jan 2026')],
     ['snap', 'CEA CO₂ Baseline Database v20', 'Weighted average grid emission factor 0.727 tCO₂/MWh, FY 2023-24.', A('https://cea.nic.in/', 'Central Electricity Authority')],
     ['snap', 'Natural Earth 1:10m', 'Major roads, railways and populated places (cities with 300,000+ people).', A('https://www.naturalearthdata.com/', 'naturalearthdata.com')],
     ['snap', 'State and district boundaries', 'Shared with the India Agrivoltaics Dashboard.', A('https://github.com/datta07/INDIAN-SHAPEFILES', 'datta07/INDIAN-SHAPEFILES')],
     ['snap', 'Reports and evidence', 'WRI India, CEEW, ITDP, NITI Aayog: see What works in India.', A('https://www.ceew.in/', 'CEEW') + ' · ' + A('https://wri-india.org/', 'WRI India') + ' · ' + A('https://www.niti.gov.in/sites/default/files/2025-08/Electric-Vehicles-WEB-LOW-Report.pdf', 'NITI Aayog EV report 2025')],
   ];
   const rt = [
-    ['live', 'Vahan dashboard', 'Updated daily by RTOs. No public API: data sits behind a JSF/PrimeFaces form, so a scheduled scraper (GitHub Actions) is needed. Late uploads revise recent months.', 'Scheduled refresh'],
+    ['live', 'Vahan dashboard', 'Updated daily by RTOs. No public API: data sits behind a JSF/PrimeFaces form. The repo has a refresh workflow, but in December 2026 Vahan timed out every connection from GitHub-hosted runners (outside India), so it needs a self-hosted runner in India.', 'Monthly refresh (India runner)'],
     ['live', 'e-AMRIT charging locator (NITI Aayog)', 'JSON endpoint behind e-amrit.niti.gov.in/charging-map. Its policy asks for an email before reuse.', 'Weekly refresh, with permission'],
     ['key', 'CPCB real-time AQI (data.gov.in)', 'Hourly readings from 500+ CPCB monitoring stations. Free API key from data.gov.in. Measured data, unlike the modelled Open-Meteo values used now.', 'Upgrade for AQ layer'],
     ['key', 'OpenAQ v3', 'Aggregates CPCB and other monitors worldwide; free key.', 'Alternative AQ'],
@@ -95,7 +98,7 @@ export function renderSources(el) {
     ['key', 'Grid-India daily reports', 'Daily all-India generation by source, which would allow a daily grid emission factor.', 'Daily grid factor'],
   ];
   const badge = (t) => (t === 'live' ? '<span class="badge-live">LIVE</span>' : t === 'key' ? '<span class="badge-key">KEY / TERMS</span>' : '<span class="badge-snap">SNAPSHOT</span>');
-  el.innerHTML = `<div class="hero hero-sm"><h1 class="hero-title">Data &amp; sources</h1><p class="hero-sub">What the dashboard uses today, and the real-time feeds that could be connected next.</p></div>
+  el.innerHTML = `<div class="hero"><div class="hero-kicker">Data</div><h1 class="hero-title">Data &amp; sources</h1><p class="hero-sub">What the dashboard uses today, and the real-time feeds that could be connected next.</p></div>
     <div class="card"><h2>Used in this dashboard</h2><div class="tbl-wrap"><table class="tbl"><thead><tr><th></th><th>Dataset</th><th>What it gives</th><th>Source</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${badge(r[0])}</td><td><b>${r[1]}</b></td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table></div></div>
     <div class="card"><h2>Real-time and frequently updated feeds</h2><div class="tbl-wrap"><table class="tbl"><thead><tr><th></th><th>Feed</th><th>Notes</th><th>Use here</th></tr></thead><tbody>${rt.map((r) => `<tr><td>${badge(r[0])}</td><td><b>${r[1]}</b></td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table></div></div>
     <div class="card"><h2>Rebuilding the data</h2><p><code>pipeline/build_data.py</code> rebuilds every file in <code>docs/data/</code> from the Vahan panel, the BEE station list, Natural Earth and the boundary files. See the repository README.</p></div>`;

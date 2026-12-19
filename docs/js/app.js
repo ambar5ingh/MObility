@@ -1,5 +1,6 @@
 import * as M from './model.js';
 import { INFO, renderWorks, renderMethod, renderSources } from './pages.js';
+import { MobilityMap, CHG_COLORS } from './map.js';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -12,12 +13,12 @@ const big = (v) => {
   return fmt(v, 0);
 };
 const tonnes = (t) => (Math.abs(t) >= 1e6 ? fmt(t / 1e6, 2) + ' Mt' : Math.abs(t) >= 1e3 ? fmt(t / 1e3, 1) + ' kt' : fmt(t, 0) + ' t');
-const pct = (v, d = 1) => fmt(v * 100, d) + '%';
+const pct = (v, d = 1) => (v == null || !isFinite(v) ? '–' : fmt(v * 100, d) + '%');
 
 const D = {};            // loaded data
 const P = { ...M.DEFAULTS };
-const S = { layer: 'ev_share', geo: 'state', year: 2025, seg: 'all', focus: null, chgFast: false, chgCar: false };
-let map, stateLayer, distLayer, chgLayer, roadLayer, railLayer, cityLayer, aqLayer, baseLayer;
+const S = { layer: 'ev_share', geo: 'state', year: 2025, seg: 'all', focus: null };
+let MM, aqPoints = null;
 const distProps = {};    // id -> props
 const stateProps = {};   // name -> props
 
@@ -36,8 +37,8 @@ const LAYERS = {
   s2030: { name: 'Scenario: EV share of sales in 2030', geo: ['state'], seg: true, val: (s) => M.share(D.vahan, P, s, 2030, S.seg), f: (v) => pct(v, 0) },
   co2_2030: { name: 'Scenario: CO₂ avoided in 2030 (t/yr)', geo: ['state'], seg: true, val: (s) => M.avoided(D.vahan, P, s, 2030, S.seg), f: tonnes },
 };
-const RAMP = ['#f7f3e3', '#dcefdc', '#b2dfc6', '#7cc6a4', '#46a283', '#22745e', '#13322c'];
-const DIVERGE = ['#b42318', '#e7816e', '#f6d3c3', '#f2f2ee', '#c9e8d6', '#6fbf9c', '#13322c'];
+const RAMP = ['#3b1f4a', '#5A1846', '#900C3F', '#C70039', '#E3611C', '#F1920E', '#FFC300'];
+const DIVERGE = ['#2166ac', '#4393c3', '#92c5de', '#555555', '#fdb863', '#e66101', '#b2182b'];
 
 // ------------------------------------------------------------------ boot
 async function load() {
@@ -81,7 +82,7 @@ function initControls() {
   $('#year').onchange = (e) => { S.year = +e.target.value; render(); };
   $('#seg').onchange = (e) => { S.seg = e.target.value; render(); };
   $('#scenario').onchange = (e) => { P.scenario = e.target.value; leversChanged(); };
-  ['ef', 'ef30', 'loss', 'wtt', 'vkt2', 'vkt3', 'vkt4', 'disp3'].forEach((k) => ($('#' + k).onchange = (e) => { P[k] = +e.target.value; leversChanged(); }));
+  ['ef', 'ef30', 'loss', 'wtt', 'vkt2', 'vkt3', 'vkt4', 'vktb', 'vktg', 'disp3'].forEach((k) => ($('#' + k).onchange = (e) => { P[k] = +e.target.value; leversChanged(); }));
   $('#btn-reset').onclick = () => { Object.assign(P, M.DEFAULTS); syncLevers(); leversChanged(); };
   $('#ctrl-min').onclick = () => $('#ctrl').classList.toggle('min');
   $('#drawer-x').onclick = () => { $('#drawer').classList.remove('open'); $('#drawer-open').hidden = false; };
@@ -90,20 +91,25 @@ function initControls() {
     $$('.drawer .tabs button[data-tab]').forEach((x) => x.classList.toggle('active', x === b));
     $$('.drawer .tab-pane').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + b.dataset.tab));
   }));
-  $('#btn-fit').onclick = fitIndia;
+  $('#btn-fit').onclick = () => MM.fitIndia();
   $('#btn-csv').onclick = downloadCSV;
   // overlays
-  const ov = { 'ov-chg': () => toggle(chgLayer, $('#ov-chg').checked), 'ov-nh': () => toggle(roadLayer, $('#ov-nh').checked), 'ov-rail': () => toggle(railLayer, $('#ov-rail').checked), 'ov-city': () => toggle(cityLayer, $('#ov-city').checked), 'ov-aq': aqToggle, 'ov-base': baseToggle };
-  for (const id in ov) $('#' + id).onchange = () => { ov[id](); ovSummary(); };
-  $('#ov-chg-fast').onchange = (e) => { S.chgFast = e.target.checked; drawStations(); };
-  $('#ov-chg-car').onchange = (e) => { S.chgCar = e.target.checked; drawStations(); };
+  const ov = { 'ov-chg': 'chg', 'ov-chg-fast': 'fast', 'ov-chg-car': 'car', 'ov-hex': 'hex', 'ov-heat': 'heat', 'ov-nh': 'nh', 'ov-rail': 'rail', 'ov-bldg': 'bldg', 'ov-city': 'city', 'ov-choro': 'choro' };
+  for (const id in ov) $('#' + id).onchange = (e) => { MM.set(ov[id], e.target.checked); if (id === 'ov-bldg' && e.target.checked && MM.map.getZoom() < 14) flyStreet(); ovSummary(); renderLegend2(); };
+  $('#ov-aq').onchange = () => { aqToggle(); ovSummary(); };
+  $('#basemap').onchange = (e) => MM.setBase(e.target.value);
+  $('#btn-3d').onclick = (e) => e.target.classList.toggle('on', MM.tilt());
+  $('#btn-street').onclick = flyStreet;
   document.addEventListener('click', (e) => { const d = $('#overlays'); if (d.open && !d.contains(e.target)) d.open = false; });
   initSearch();
   initInfo();
 }
+const SSEGS = () => M.SEGS.filter((g) => !M.NAT_ONLY.includes(g));
+function flyStreet() { MM.flyStreet(77.6408, 12.9719); }
+function renderLegend2() { render(); }
 function syncLevers() {
   $('#scenario').value = P.scenario;
-  ['ef', 'ef30', 'loss', 'wtt', 'vkt2', 'vkt3', 'vkt4', 'disp3'].forEach((k) => {
+  ['ef', 'ef30', 'loss', 'wtt', 'vkt2', 'vkt3', 'vkt4', 'vktb', 'vktg', 'disp3'].forEach((k) => {
     const el = $('#' + k);
     let best = el.options[0];
     for (const o of el.options) if (Math.abs(+o.value - P[k]) < Math.abs(+best.value - P[k])) best = o;
@@ -117,78 +123,37 @@ function leversChanged() {
   render();
   renderScenarios();
 }
-function toggle(layer, on) { if (!layer) return; on ? layer.addTo(map) : map.removeLayer(layer); }
 function ovSummary() {
-  const names = { 'ov-chg': 'Charging', 'ov-nh': 'Roads', 'ov-rail': 'Rail', 'ov-city': 'Cities', 'ov-aq': 'Air quality', 'ov-base': 'Basemap' };
+  const names = { 'ov-chg': 'Charging', 'ov-hex': '3D hexagons', 'ov-heat': 'Heatmap', 'ov-nh': 'Corridors', 'ov-rail': 'Rail', 'ov-bldg': '3D buildings', 'ov-city': 'Cities', 'ov-aq': 'Air quality' };
   const on = Object.keys(names).filter((k) => $('#' + k).checked).map((k) => names[k]);
   $('#ov-sum').textContent = on.length ? on.join(' · ') : 'None';
 }
 
 // ------------------------------------------------------------------ map
 function initMap() {
-  map = L.map('map', { preferCanvas: true, zoomSnap: 0.25, minZoom: 3.5, maxZoom: 14, zoomControl: true });
-  map.attributionControl.setPrefix(false);
-  map.attributionControl.addAttribution('EV registrations: Vahan (MoRTH) · Charging: BEE · Roads/rail/cities: Natural Earth · Boundaries: datta07/INDIAN-SHAPEFILES');
-  map.createPane('choro').style.zIndex = 390;
-  map.createPane('lines').style.zIndex = 410;
-  map.createPane('points').style.zIndex = 430;
-  map.createPane('labels').style.zIndex = 440;
-  const choroR = L.canvas({ pane: 'choro', padding: 0.3 });
-  const lineR = L.canvas({ pane: 'lines', padding: 0.3 });
-  stateLayer = L.geoJSON(D.states, { renderer: choroR, pane: 'choro', style: { weight: 0.8, color: '#ffffff', fillOpacity: 0.85 }, onEachFeature: (f, l) => bindHover(l, () => f.properties.state, 'state') });
-  distLayer = L.geoJSON(D.districts, { renderer: choroR, pane: 'choro', style: { weight: 0.4, color: '#ffffff', fillOpacity: 0.85 }, onEachFeature: (f, l) => bindHover(l, () => f.properties.id, 'district') });
-  roadLayer = L.geoJSON(D.roads, { renderer: lineR, pane: 'lines', interactive: false, style: (f) => ({ color: f.properties.t === 1 ? '#7a4b22' : '#a07c5a', weight: f.properties.t === 1 ? 1.6 : 0.8, opacity: f.properties.t === 1 ? 0.85 : 0.55 }) }).addTo(map);
-  railLayer = L.geoJSON(D.rail, { renderer: lineR, pane: 'lines', interactive: false, style: { color: '#374151', weight: 1, opacity: 0.6, dashArray: '3 3' } });
-  cityLayer = L.layerGroup(D.cities.map(([n, la, lo, p], i) => {
-    const m = L.circleMarker([la, lo], { pane: 'labels', radius: p > 5e6 ? 4.5 : p > 1e6 ? 3.2 : 2.2, color: '#13322c', weight: 1.2, fillColor: '#fff', fillOpacity: 1, interactive: false });
-    if (i < 24) m.bindTooltip(n, { permanent: true, direction: 'right', className: 'city-lbl', offset: [4, 0] });
-    return m;
-  })).addTo(map);
-  chgLayer = L.layerGroup().addTo(map);
-  drawStations();
-  fitIndia();
-  map.on('zoomend', () => drawStations());
-}
-function fitIndia() { map.fitBounds([[7, 68], [36.5, 97.5]], { paddingTopLeft: [330, 70], paddingBottomRight: [20, 20] }); }
-
-const CHG_COL = (kw, dc) => (kw >= 50 ? '#d94b2b' : dc ? '#f6b31f' : '#1f3663');
-function drawStations() {
-  chgLayer.clearLayers();
-  const z = map.getZoom();
-  const r = z < 5 ? 1.2 : z < 6.5 ? 1.8 : z < 8 ? 3 : 4.5;
-  const R = L.canvas({ pane: 'points', padding: 0.3 });
-  const ops = D.stations.ops;
-  for (const row of D.stations.rows) {
-    const [la, lo, kw, cls, dc, op, guns, did, city] = row;
-    if (S.chgFast && kw < 50) continue;
-    if (S.chgCar && !(cls & 4)) continue;
-    const m = L.circleMarker([la, lo], { renderer: R, pane: 'points', radius: r, stroke: z >= 7, color: '#fff', weight: 0.6, fillColor: CHG_COL(kw, dc), fillOpacity: z < 6 ? 0.7 : 0.9 });
-    m.on('click', () => {
+  MM = new MobilityMap('map', D, {
+    tip: (pt, kind, k) => {
+      const t = $('#tip');
+      if (!pt) { t.hidden = true; return; }
+      const p = kind === 'state' ? stateProps[k] : distProps[k];
+      if (!p) return;
+      const name = kind === 'state' ? k : `${p.d}, ${p.st}`;
+      t.innerHTML = `<b>${esc(name)}</b><br><span class="m">${LAYERS[S.layer].f(valueFor(kind, k))}</span> ${esc(LAYERS[S.layer].name.toLowerCase())}`;
+      t.hidden = false; t.style.left = pt.x + 'px'; t.style.top = pt.y + 'px';
+    },
+    click: (kind, k) => { S.focus = { kind, key: k }; renderProfile(); openDrawer('profile'); },
+    stationHTML: (i) => {
+      const [la, lo, kw, cls, dc, op, guns, did, city] = D.stations.rows[i];
       const cl = [cls & 1 && '2W', cls & 2 && '3W', cls & 4 && 'Car', cls & 8 && 'Bus'].filter(Boolean).join(', ');
-      L.popup({ className: 'chg-pop' }).setLatLng([la, lo]).setContent(`<b>${esc(ops[op])}</b><br>${esc(city)}${did ? ', ' + esc(distProps[did]?.d || '') : ''}<br>Max ${fmt(kw, 1)} kW ${dc ? 'DC' : 'AC'} · ${guns} connector${guns === 1 ? '' : 's'}<br>Serves: ${cl || '–'}`).openOn(map);
-    });
-    chgLayer.addLayer(m);
-  }
+      return `<b>${esc(D.stations.ops[op])}</b><br>${esc(city)}${did ? ', ' + esc(distProps[did]?.d || '') : ''}<br>Max ${fmt(kw, 1)} kW ${dc ? 'DC' : 'AC'} · ${guns} connector${guns === 1 ? '' : 's'}<br>Serves: ${cl || '–'}<br><a href="https://www.google.com/maps/search/?api=1&query=${la},${lo}" target="_blank" rel="noopener">Open in Google Maps</a>`;
+    },
+  });
 }
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-function bindHover(l, key, kind) {
-  l.on('mousemove', (e) => {
-    const k = key();
-    const p = kind === 'state' ? stateProps[k] : distProps[k];
-    const name = kind === 'state' ? k : `${p.d}, ${p.st}`;
-    const v = valueFor(kind, k);
-    const t = $('#tip');
-    t.innerHTML = `<b>${esc(name)}</b><br><span class="m">${LAYERS[S.layer].f(v)}</span> ${esc(LAYERS[S.layer].name.toLowerCase())}`;
-    t.hidden = false;
-    const pt = e.containerPoint; t.style.left = pt.x + 'px'; t.style.top = pt.y + 'px';
-    l.setStyle({ weight: 2, color: '#13322c' });
-  });
-  l.on('mouseout', () => { $('#tip').hidden = true; l.setStyle({ weight: kind === 'state' ? 0.8 : 0.4, color: '#fff' }); });
-  l.on('click', () => { S.focus = { kind, key: key() }; renderProfile(); openDrawer('profile'); });
-}
 function valueFor(kind, k) {
   const d = LAYERS[S.layer];
+  if (d.seg && M.NAT_ONLY.includes(S.seg) && !S.layer.startsWith('chg')) return null;
   if (kind === 'state') { const p = stateProps[k]; if (!D.vahan.states[k] && !d.name.includes('station') && !S.layer.startsWith('chg')) return null; return d.val(k, p); }
   return d.val(null, distProps[k]);
 }
@@ -213,10 +178,9 @@ function render() {
   $('#year').disabled = !d.yr;
   $('#seg').disabled = !d.seg;
   const useDist = S.geo === 'district';
-  toggle(stateLayer, !useDist); toggle(distLayer, useDist);
-  const lyr = useDist ? distLayer : stateLayer;
-  const entries = [];
-  lyr.eachLayer((l) => { const k = useDist ? l.feature.properties.id : l.feature.properties.state; entries.push([l, valueFor(useDist ? 'district' : 'state', k)]); });
+  MM.set('geo', S.geo);
+  const keys = useDist ? Object.keys(distProps).map(Number) : Object.keys(stateProps);
+  const entries = keys.map((k) => [k, valueFor(useDist ? 'district' : 'state', k)]);
   let br, ramp;
   if (d.diverge) {
     ramp = DIVERGE; br = [-0.25, -0.1, -0.01, 0.01, 0.25, 0.75];
@@ -224,21 +188,23 @@ function render() {
     ramp = d.reverse ? [...RAMP].reverse() : RAMP;
     br = breaks(entries.map((e) => e[1]).filter((v) => v > 0));
   }
-  for (const [l, v] of entries) l.setStyle({ fillColor: v == null || (!d.diverge && !(v > 0)) ? '#e5e1d6' : ramp[classOf(v, br)] });
+  const cols = {};
+  for (const [k, v] of entries) cols[k] = v == null || (!d.diverge && !(v > 0)) ? '#2a2a2d' : ramp[classOf(v, br)];
+  MM.setColors(useDist ? 'district' : 'state', cols);
   renderLegend(d, br, ramp);
   renderKPIs();
-  renderRank(entries.map(([l, v]) => [useDist ? l.feature.properties.id : l.feature.properties.state, v]));
+  renderRank(entries);
   if (S.focus) renderProfile();
   const sc = M.SCENARIOS[P.scenario];
   $('#scen-ex').textContent = sc.desc;
   $('#scen-pill').textContent = 'Scenario: ' + sc.short;
-  $('#scope-line').innerHTML = `<b>${esc(d.name)}</b>${d.yr ? ' · ' + S.year : ''}${d.seg ? ' · ' + M.SEG_LABEL[S.seg] : ''}. Vahan covers registrations of 2W, 3W and cars; Telangana and some states joined Vahan late, so early years undercount. Charging = BEE list to 26 Oct 2025.`;
+  $('#scope-line').innerHTML = `<b>${esc(d.name)}</b>${d.yr ? ' · ' + S.year : ''}${d.seg ? ' · ' + M.SEG_LABEL[S.seg] : ''}. Vahan registrations by state; Telangana and some states joined Vahan late, so early years undercount. Charging = BEE list to 26 Oct 2025.`;
 }
 function renderLegend(d, br, ramp) {
   const f = d.f;
   let labels = '';
   if (br.length) labels = `<div class="ramp-labels"><span>${f(br[0])}</span><span>${f(br[Math.floor(br.length / 2)])}</span><span>${f(br[br.length - 1])}</span></div>`;
-  const chg = $('#ov-chg').checked ? `<div class="cat-legend" style="margin-top:8px"><div><span class="sw ev-dot" style="background:#1f3663"></span>AC / slow</div><div><span class="sw ev-dot" style="background:#f6b31f"></span>DC &lt; 50 kW</div><div><span class="sw ev-dot" style="background:#d94b2b"></span>DC ≥ 50 kW</div><div><span class="sw" style="background:#7a4b22;height:3px"></span>Highway</div></div>` : '';
+  const chg = $('#ov-chg').checked ? `<div class="cat-legend"><div><span class="sw" style="background:${CHG_COLORS.slow}"></span>AC / slow</div><div><span class="sw" style="background:${CHG_COLORS.dc}"></span>DC &lt; 50 kW</div><div><span class="sw" style="background:${CHG_COLORS.fast}"></span>DC ≥ 50 kW</div><div><span class="sw" style="background:#f0ab00;height:3px;border-radius:0"></span>National corridor</div></div>` : '';
   const aq = $('#ov-aq').checked ? `<div class="kv-note"><span class="live-dot"></span>PM2.5 now (µg/m³, CAMS model via Open-Meteo), coloured on CPCB NAQI bands. ${D.aqTime ? 'Updated ' + esc(D.aqTime) : ''}</div>` : '';
   $('#legend').innerHTML = `<div class="t">${esc(d.name)}</div><div class="ramp" style="background:linear-gradient(90deg,${ramp.join(',')})"></div>${labels}${chg}${aq}`;
 }
@@ -249,12 +215,12 @@ function renderKPIs() {
   const tot = Object.values(stateProps).reduce((a, p) => [a[0] + p.ev[0], a[1] + p.ev[1], a[2] + p.ev[2]], [0, 0, 0]);
   $('#kpis').innerHTML = [
     kpi(`EVs registered ${y}`, big(r.ev)),
-    kpi('EV share', pct(r.tot ? r.ev / r.tot : 0)),
+    kpi('EV share', pct(r.tot ? r.ev / r.tot : null)),
     kpi('EV fleet', big(M.stock(V, P, null, y, seg))),
     kpi(`CO₂ avoided ${y}`, tonnes(M.avoided(V, P, null, y, seg)), true),
     kpi('Public stations', fmt(tot[0])),
     kpi('Fast DC ≥50 kW', fmt(tot[2])),
-    kpi(`EV share 2030`, pct(M.share(V, P, null, 2030, seg), 0)),
+    kpi(`EV share 2030`, pct(M.NAT_ONLY.includes(seg) ? null : M.share(V, P, null, 2030, seg), 0)),
   ].join('');
 }
 function renderRank(rows) {
@@ -266,8 +232,7 @@ function renderRank(rows) {
 }
 function focusOn(kind, k) {
   S.focus = { kind, key: k };
-  const lyr = kind === 'state' ? stateLayer : distLayer;
-  lyr.eachLayer((l) => { const kk = kind === 'state' ? l.feature.properties.state : l.feature.properties.id; if (kk === k) map.fitBounds(l.getBounds(), { paddingTopLeft: [330, 80], paddingBottomRight: [400, 20], maxZoom: 9 }); });
+  MM.fitFeature(kind, k);
   renderProfile(); openDrawer('profile');
 }
 
@@ -306,10 +271,10 @@ function renderProfile() {
         <div class="mini"><div class="k">EVs / connector</div><div class="v">${p.ev[1] ? fmt(st / p.ev[1]) : '–'}</div></div>
       </div>
       ${has ? `<div class="h4">EV share of new registrations</div>
-      <div class="chart-legend">${M.SEGS.map((g) => `<span><i style="background:${M.SEG_COLOR[g]}"></i>${M.SEG_LABEL[g]}</span>`).join('')}<span><i style="background:#94a3b8"></i>dashed = scenario</span></div>
-      ${lineChart(M.SEGS.flatMap((g) => [{ c: M.SEG_COLOR[g], v: [...yrs, 2026, 2027, 2028, 2029, 2030].map((y) => (y <= 2025 ? M.share(V, P, s, y, g) : null)) }, { c: M.SEG_COLOR[g], dash: 1, v: [...yrs, 2026, 2027, 2028, 2029, 2030].map((y) => (y >= 2025 ? M.share(V, P, s, y, g) : null)) }]), [...yrs, 2026, 2027, 2028, 2029, 2030], { f: (v) => fmt(v * 100) + '%', split: 2025 })}
+      <div class="chart-legend">${SSEGS().map((g) => `<span><i style="background:${M.SEG_COLOR[g]}"></i>${M.SEG_LABEL[g]}</span>`).join('')}<span><i style="background:#94a3b8"></i>dashed = scenario</span></div>
+      ${lineChart(SSEGS().flatMap((g) => [{ c: M.SEG_COLOR[g], v: [...yrs, 2026, 2027, 2028, 2029, 2030].map((y) => (y <= 2025 ? M.share(V, P, s, y, g) : null)) }, { c: M.SEG_COLOR[g], dash: 1, v: [...yrs, 2026, 2027, 2028, 2029, 2030].map((y) => (y >= 2025 ? M.share(V, P, s, y, g) : null)) }]), [...yrs, 2026, 2027, 2028, 2029, 2030], { f: (v) => fmt(v * 100) + '%', split: 2025 })}
       <div class="h4">EV registrations by segment</div>
-      <table class="spec">${M.SEGS.map((g) => { const a = M.reg(V, s, 2025, g), b = M.reg(V, s, 2024, g); return `<tr><td>${M.SEG_LABEL[g]}</td><td>${fmt(a.ev)} <small style="color:var(--muted)">(${pct(a.tot ? a.ev / a.tot : 0)} share, ${b.ev ? (a.ev >= b.ev ? '+' : '') + pct(a.ev / b.ev - 1, 0) : '–'} y/y)</small></td></tr>`; }).join('')}</table>
+      <table class="spec">${SSEGS().map((g) => { const a = M.reg(V, s, 2025, g), b = M.reg(V, s, 2024, g); return `<tr><td>${M.SEG_LABEL[g]}</td><td>${fmt(a.ev)} <small style="color:var(--muted)">(${pct(a.tot ? a.ev / a.tot : 0)} share, ${b.ev ? (a.ev >= b.ev ? '+' : '') + pct(a.ev / b.ev - 1, 0) : '–'} y/y)</small></td></tr>`; }).join('')}</table>
       <div class="h4">2030 · ${esc(M.SCENARIOS[P.scenario].name)}</div>
       <table class="spec"><tr><td>EV share of sales</td><td>${pct(M.share(V, P, s, 2030, 'all'), 0)}</td></tr><tr><td>EV fleet</td><td>${big(M.stock(V, P, s, 2030, 'all'))}</td></tr><tr><td>CO₂ avoided in 2030</td><td>${tonnes(M.avoided(V, P, s, 2030, 'all'))}</td></tr><tr><td>Connectors to hold today's ratio</td><td>${p.ev[1] ? fmt((M.stock(V, P, s, 2030, 'all') / st) * p.ev[1]) : '–'}</td></tr></table>` : '<p class="hint">No Vahan series for this state.</p>'}
       <div class="h4">Top charging operators</div>${ops}`;
@@ -379,35 +344,29 @@ function initInfo() {
 const AQ_BANDS = [[30, '#1a9850', 'Good'], [60, '#91cf60', 'Satisfactory'], [90, '#e6c619', 'Moderate'], [120, '#f28c28', 'Poor'], [250, '#d7301f', 'Very poor'], [1e9, '#7f0000', 'Severe']];
 async function aqToggle() {
   const on = $('#ov-aq').checked;
-  if (!on) { if (aqLayer) map.removeLayer(aqLayer); render(); return; }
-  if (!aqLayer) {
+  if (!on) { MM.setAQ(null); render(); return; }
+  if (!aqPoints) {
     const cs = D.cities.slice(0, 60);
     const url = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${cs.map((c) => c[1]).join(',')}&longitude=${cs.map((c) => c[2]).join(',')}&current=pm2_5,pm10,nitrogen_dioxide&timezone=Asia%2FKolkata`;
     try {
       const res = await fetch(url).then((r) => r.json());
       const arr = Array.isArray(res) ? res : [res];
-      aqLayer = L.layerGroup(arr.map((r, i) => {
+      aqPoints = arr.map((r, i) => {
         const v = r.current?.pm2_5; if (v == null) return null;
         const band = AQ_BANDS.find((b) => v <= b[0]);
-        D.aqTime = r.current.time?.replace('T', ' ') + ' IST';
-        const ic = L.divIcon({ className: '', html: `<div class="aq-pin" style="width:24px;height:24px;background:${band[1]}">${Math.round(v)}</div>`, iconSize: [24, 24] });
-        return L.marker([cs[i][1], cs[i][2]], { icon: ic, pane: 'labels' }).bindPopup(`<b>${esc(cs[i][0])}</b><br>PM2.5 ${fmt(v, 0)} µg/m³ (${band[2]})<br>PM10 ${fmt(r.current.pm10, 0)} · NO₂ ${fmt(r.current.nitrogen_dioxide, 0)} µg/m³<br><small>CAMS forecast via Open-Meteo, ${esc(D.aqTime)}</small>`);
-      }).filter(Boolean));
+        D.aqTime = (r.current.time || '').replace('T', ' ') + ' IST';
+        return { lat: cs[i][1], lng: cs[i][2], v, color: band[1], html: `<b>${esc(cs[i][0])}</b><br>PM2.5 ${fmt(v, 0)} µg/m³ (${band[2]})<br>PM10 ${fmt(r.current.pm10, 0)} · NO₂ ${fmt(r.current.nitrogen_dioxide, 0)} µg/m³<br><small>CAMS forecast via Open-Meteo, ${esc(D.aqTime)}</small>` };
+      }).filter(Boolean);
     } catch (e) {
       $('#ov-aq').checked = false; ovSummary();
       alertLegend('Live air quality could not be loaded (Open-Meteo unreachable).');
       return;
     }
   }
-  aqLayer.addTo(map);
+  MM.setAQ(aqPoints);
   render();
 }
-function alertLegend(msg) { $('#legend').insertAdjacentHTML('beforeend', `<div class="kv-note" style="color:var(--red)">${esc(msg)}</div>`); }
-function baseToggle() {
-  baseLayer = baseLayer || L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { attribution: '© OpenStreetMap contributors © CARTO', subdomains: 'abcd', maxZoom: 19 });
-  if ($('#ov-base').checked) { baseLayer.addTo(map); stateLayer.setStyle({ fillOpacity: 0.55 }); distLayer.setStyle({ fillOpacity: 0.55 }); }
-  else { map.removeLayer(baseLayer); stateLayer.setStyle({ fillOpacity: 0.85 }); distLayer.setStyle({ fillOpacity: 0.85 }); }
-}
+function alertLegend(msg) { $('#legend').insertAdjacentHTML('beforeend', `<div class="kv-note" style="color:#ff6b6b">${esc(msg)}</div>`); }
 
 // ------------------------------------------------------------------ scenarios page
 function renderScenarios() {
@@ -431,15 +390,16 @@ function renderScenarios() {
     kpi('CO₂ avoided in 2030', tonnes(M.avoided(V, P, null, 2030, 'all')), true),
     kpi('Cumulative 2026–2030', tonnes(cum)),
   ].join('');
-  $('#sc-leg1').innerHTML = M.SEGS.map((g) => `<span><i style="background:${M.SEG_COLOR[g]}"></i>${M.SEG_LABEL[g]}</span>`).join('') + `<span><i style="background:${M.SEG_COLOR.all}"></i>All</span><span>Vahan actuals to 2025, scenario after</span>`;
-  $('#sc-share').outerHTML = bigChart('sc-share', yrs, [...M.SEGS, 'all'].map((g) => ({ c: M.SEG_COLOR[g], v: yrs.map((y) => M.share(V, P, null, y, g)) })), (v) => fmt(v * 100) + '%');
+  $('#sc-leg1').innerHTML = SSEGS().map((g) => `<span><i style="background:${M.SEG_COLOR[g]}"></i>${M.SEG_LABEL[g]}</span>`).join('') + `<span><i style="background:#111"></i>All</span><span>Vahan actuals to 2025, scenario after</span>`;
+  $('#sc-share').outerHTML = bigChart('sc-share', yrs, [...SSEGS(), 'all'].map((g) => ({ c: g === 'all' ? '#111' : M.SEG_COLOR[g], v: yrs.map((y) => M.share(V, P, null, y, g)) })), (v) => fmt(v * 100) + '%');
   // stacked-ish CO2 by segment (lines incl. total), compare scenarios for total
   const save = P.scenario;
   const comp = Object.keys(M.SCENARIOS).map((k) => { P.scenario = k; M.clearCache(); return { k, v: yrs.map((y) => M.avoided(V, P, null, y, 'all') / 1e6) }; });
   P.scenario = save; M.clearCache();
-  const cols = { trend: '#94a3b8', policy: '#1f3663', ambitious: '#13322c' };
+  const cols = { trend: '#9b9b9b', policy: '#f0ab00', ambitious: '#111111' };
   $('#sc-leg2').innerHTML = comp.map((c) => `<span><i style="background:${cols[c.k]}"></i>${M.SCENARIOS[c.k].name}${c.k === P.scenario ? ' (selected)' : ''}</span>`).join('');
   $('#sc-co2').outerHTML = bigChart('sc-co2', yrs, comp.map((c) => ({ c: cols[c.k], v: c.v, w: c.k === P.scenario ? 3 : 1.6 })), (v) => fmt(v, 0));
+  $('#sc-hd').innerHTML = `<table class="tbl"><thead><tr><th>Segment</th><th class="num">E-registrations 2024</th><th class="num">2025</th><th class="num">2030 (scenario)</th><th class="num">Fleet 2030</th><th class="num">CO₂ avoided 2030</th></tr></thead><tbody>${M.NAT_ONLY.concat(M.SEGS.filter((g) => (g === 'bus' || g === 'goods') && !M.NAT_ONLY.includes(g))).map((g) => `<tr><td>${M.SEG_LABEL[g]}</td><td class="num">${fmt(M.reg(V, null, 2024, g).ev)}</td><td class="num">${fmt(M.reg(V, null, 2025, g).ev)}</td><td class="num">${fmt(M.projReg(V, P, null, 2030, g).ev)}</td><td class="num">${big(M.stock(V, P, null, 2030, g))}</td><td class="num">${tonnes(M.avoided(V, P, null, 2030, g))}</td></tr>`).join('')}</tbody></table><p class="hint" style="font-size:.8rem">${M.NAT_ONLY.length ? 'India totals only: Vahan blocks requests from GitHub’s servers, so state-level bus and truck series need the refresh workflow on an India-based runner. Fleet counts start in 2024, so they undercount older e-buses.' : 'State-level Vahan series.'} 30% goal: 7,500 e-buses a year by 2030 (delivering the 30,000 committed under PM-eBus Sewa and PM E-DRIVE) and 30,000 e-trucks; EV30@30: 12,500 e-buses (WRI India’s 50,000-bus goal) and 45,000 e-trucks; trend: 2025 growth rate halved.</p>`;
   // table
   const rows = Object.keys(V.states).map((s) => ({ s, sh25: M.share(V, P, s, 2025, 'all'), sh30: M.share(V, P, s, 2030, 'all'), fl: M.stock(V, P, s, 2030, 'all'), co2: M.avoided(V, P, s, 2030, 'all'), co25: M.avoided(V, P, s, 2025, 'all') })).sort((a, b) => b.co2 - a.co2);
   $('#sc-table').innerHTML = `<table class="tbl"><thead><tr><th>State</th><th class="num">EV share 2025</th><th class="num">EV share 2030</th><th class="num">EV fleet 2030</th><th class="num">CO₂ avoided 2025</th><th class="num">CO₂ avoided 2030</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.s)}</td><td class="num">${pct(r.sh25)}</td><td class="num">${pct(r.sh30, 0)}</td><td class="num">${big(r.fl)}</td><td class="num">${tonnes(r.co25)}</td><td class="num">${tonnes(r.co2)}</td></tr>`).join('')}</tbody></table>`;
@@ -474,7 +434,7 @@ function route() {
   const page = (location.hash.match(/#\/(\w+)/) || [])[1] || 'dashboard';
   $$('.page').forEach((p) => p.classList.toggle('active', p.id === 'page-' + page));
   $$('.main-nav a').forEach((a) => a.classList.toggle('active', a.dataset.page === page));
-  if (page === 'dashboard') setTimeout(() => { map.invalidateSize(); if (!map._fitted) { map._fitted = 1; fitIndia(); } }, 0);
+  if (page === 'dashboard') setTimeout(() => { MM.map.resize(); if (!MM._fitted) { MM._fitted = 1; MM.fitIndia(); } }, 0);
   if (page === 'scenarios') renderScenarios();
 }
 
@@ -485,8 +445,11 @@ function route() {
     $('#load-text').textContent = 'Could not load data: ' + e.message;
     return;
   }
+  M.setSegs(D.vahan);
+  [...$('#seg').options].forEach((o) => { if (M.NAT_ONLY.includes(o.value)) o.textContent += ' (India total only)'; });
   initMap();
   initControls();
+  $$('.page-scroll').forEach((p) => p.insertAdjacentHTML('beforeend', `<footer class="footer"><b>Mobility India</b><span>EV transition and emissions atlas. Data: Vahan (MoRTH), BEE, CEA, Natural Earth, Open-Meteo. Evidence: WRI India, CEEW, ITDP.</span><a href="https://github.com/ambar5ingh/MObility" target="_blank" rel="noopener">Source code and data pipeline</a></footer>`));
   renderWorks($('#works-body'), D.vahan);
   renderMethod($('#method-body'), M);
   renderSources($('#sources-body'));

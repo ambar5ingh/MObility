@@ -1,6 +1,6 @@
 # India Sustainable Mobility Dashboard
 
-Static web dashboard (Leaflet, no build step) on India's transport transition: Vahan EV registrations, BEE public charging stations, highways and rail, 2030 scenarios, CO₂ avoided, evidence from WRI India / CEEW / ITDP, methodology and data sources. UI and styling follow the India Agrivoltaics Dashboard.
+Static web dashboard (MapLibre GL + deck.gl, no build step; street-level CARTO vector basemaps) on India's transport transition: Vahan EV registrations, BEE public charging stations, highways and rail, 2030 scenarios, CO₂ avoided, evidence from WRI India / CEEW / ITDP, methodology and data sources. Content pages use a WRI India-style editorial look; the map is an Uber/kepler-style dark street map with 3D hexagons.
 
 - `docs/` is the site. GitHub Actions (`.github/workflows/deploy.yml`) publishes it to GitHub Pages on every push to `main` (Settings → Pages → Source: GitHub Actions).
 - `pipeline/build_data.py` rebuilds `docs/data/` from:
@@ -15,3 +15,7 @@ python pipeline/build_data.py --vahan panel.csv --stations stations.json --ne <n
 ```
 
 Run locally: `cd docs && python -m http.server` and open http://localhost:8000.
+
+## Vahan refresh
+
+`.github/workflows/vahan-refresh.yml` pulls EV and all-fuel registrations for 2W, 3W, cars, buses and goods vehicles from the Vahan dashboard on the 2nd of every month and commits `pipeline/sources/vahan_panel.csv`. Vahan does not accept connections from GitHub-hosted runners (Dec 2026), so the job only works on a self-hosted runner in India: register one and set the repository variable `VAHAN_RUNNER` to its label. Until then buses and trucks use India totals.

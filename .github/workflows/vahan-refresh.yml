@@ -1,15 +1,17 @@
 # Pulls a fresh Vahan vintage (EV and all-fuel registrations by state and month for
 # 2W, 3W, cars, buses and goods vehicles) and commits it to pipeline/sources/.
 # Vahan has no API; the extractor replays the dashboard's JSF form one request per second.
+#
+# Vahan does not accept connections from GitHub-hosted runners (tested Dec 2026: connect timeout).
+# To make this work, register a self-hosted runner on a machine in India and set the repository
+# variable VAHAN_RUNNER to its label (Settings -> Secrets and variables -> Actions -> Variables).
+# Until then the job checks reachability first and stops cleanly instead of failing.
 name: Refresh Vahan registrations
 
 on:
   workflow_dispatch:
   schedule:
     - cron: "30 2 2 * *"   # 08:00 IST on the 2nd of every month
-  push:
-    branches: [main]
-    paths: [.github/workflows/vahan-refresh.yml]
 
 permissions:
   contents: write
@@ -20,26 +22,33 @@ concurrency:
 
 jobs:
   refresh:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.VAHAN_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
-      - name: Probe Vahan from this runner
+      - name: Check Vahan is reachable from this runner
+        id: probe
         run: |
-          curl -s -o /dev/null -w "Vahan dashboard HTTP %{http_code} in %{time_total}s\n" \
+          code=$(curl -s -o /dev/null -m 60 -w "%{http_code}" \
             -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36" \
-            https://vahan.parivahan.gov.in/vahan4dashboard/vahan/view/reportview.xhtml || echo "Vahan unreachable"
+            https://vahan.parivahan.gov.in/vahan4dashboard/vahan/view/reportview.xhtml || true)
+          echo "Vahan dashboard HTTP $code"
+          if [ "$code" = "200" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Vahan is not reachable from this runner (HTTP $code). Use a self-hosted runner in India (set vars.VAHAN_RUNNER)."
+          fi
       - uses: actions/setup-python@v5
+        if: steps.probe.outputs.ok == 'true'
         with:
           python-version: "3.12"
       - name: Fetch extractor (niranjan6030/ev-policy-impact, pinned)
+        if: steps.probe.outputs.ok == 'true'
         run: |
           git clone https://github.com/niranjan6030/ev-policy-impact /tmp/evp
-          git -C /tmp/evp checkout ${{ env.EVP_SHA }}
+          git -C /tmp/evp checkout fc6e94b37c98147e248829fc612bc02e9ba9c1ac
           pip install requests pandas pyarrow PyYAML
-        env:
-          EVP_SHA: fc6e94b37c98147e248829fc612bc02e9ba9c1ac
       - name: Extract EV and all-fuel registrations
+        if: steps.probe.outputs.ok == 'true'
         working-directory: /tmp/evp
         env:
           PYTHONPATH: src
@@ -50,6 +59,7 @@ jobs:
           python -m evpolicy.cli extract --years $Y --groups $G --fuel ALL
           python -m evpolicy.cli panel --all-states --out /tmp/vahan_panel.csv
       - name: Commit the new vintage
+        if: steps.probe.outputs.ok == 'true'
         run: |
           mkdir -p pipeline/sources
           cp /tmp/vahan_panel.csv pipeline/sources/vahan_panel.csv

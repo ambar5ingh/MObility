@@ -1,0 +1,191 @@
+// MapLibre GL street-level map with deck.gl hexagons. Uber/kepler-style dark basemap by default.
+/* global maplibregl, deck */
+
+const STYLES = {
+  dark: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+  streets: 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json',
+  light: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
+};
+const BLANK = { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#0f1115' } }] };
+export const CHG_COLORS = { slow: '#4fc3f7', dc: '#f0ab00', fast: '#ff4d6d' };
+export const INDIA = [[68, 6.5], [97.5, 36.5]];
+
+export class MobilityMap {
+  constructor(el, data, handlers) {
+    this.D = data; this.h = handlers;
+    this.opts = { choro: true, chg: true, fast: false, car: false, hex: false, heat: false, nh: true, rail: false, bldg: false, city: false, geo: 'state' };
+    this.colors = { state: {}, district: {} };
+    this.base = 'dark';
+    this.map = new maplibregl.Map({
+      container: el, style: STYLES.dark, bounds: INDIA, fitBoundsOptions: { padding: this.pad() },
+      maxZoom: 20, minZoom: 3, attributionControl: false, dragRotate: true, maxPitch: 70,
+    });
+    this.map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Vahan (MoRTH) · BEE · Natural Earth · Open-Meteo' }));
+    this.map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
+    this.map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
+    this.styleFailed = false;
+    this.map.on('error', (e) => {
+      // basemap unreachable (offline, blocked): carry on with a plain dark background
+      if (!this.styleFailed && !this.map.isStyleLoaded() && /style|Failed to fetch|NetworkError/i.test(String(e?.error?.message || e?.error || ''))) {
+        this.styleFailed = true; this.map.setStyle(BLANK);
+      }
+    });
+    this.map.on('style.load', () => this.addLayers());
+    this.overlay = new deck.MapboxOverlay({ interleaved: false, layers: [] });
+    this.map.addControl(this.overlay);
+    this.aqMarkers = [];
+    this.cityMarkers = [];
+  }
+  pad() { return window.innerWidth > 900 ? { left: 340, top: 80, right: 30, bottom: 30 } : 20; }
+  fitIndia() { this.map.fitBounds(INDIA, { padding: this.pad(), pitch: 0, bearing: 0, duration: 900 }); }
+
+  setBase(name) {
+    this.base = name; this.styleFailed = false;
+    this.map.setStyle(name === 'none' ? BLANK : STYLES[name]);
+  }
+  firstSymbol() { const l = this.map.getStyle().layers.find((x) => x.type === 'symbol'); return l && l.id; }
+
+  addLayers() {
+    const m = this.map, D = this.D, before = this.firstSymbol();
+    const dark = this.base === 'dark' || this.base === 'none';
+    m.addSource('states', { type: 'geojson', data: D.states, promoteId: 'state' });
+    m.addSource('districts', { type: 'geojson', data: D.districts, promoteId: 'id' });
+    const fillOp = ['interpolate', ['linear'], ['zoom'], 4, dark ? 0.78 : 0.7, 7, 0.5, 10, 0.18, 13, 0];
+    for (const [id, src] of [['st', 'states'], ['di', 'districts']]) {
+      m.addLayer({ id: id + '-fill', type: 'fill', source: src, paint: { 'fill-color': ['coalesce', ['feature-state', 'c'], dark ? '#2a2a2d' : '#ddd'], 'fill-opacity': fillOp } }, before);
+      m.addLayer({ id: id + '-line', type: 'line', source: src, paint: { 'line-color': dark ? 'rgba(255,255,255,.28)' : 'rgba(0,0,0,.25)', 'line-width': ['interpolate', ['linear'], ['zoom'], 4, id === 'st' ? 0.7 : 0.3, 9, id === 'st' ? 1.6 : 0.9] } }, before);
+      m.addLayer({ id: id + '-hl', type: 'line', source: src, paint: { 'line-color': '#f0ab00', 'line-width': ['case', ['boolean', ['feature-state', 'hover'], false], 2.5, 0] } });
+    }
+    m.addSource('roads', { type: 'geojson', data: D.roads });
+    m.addLayer({ id: 'nh-glow', type: 'line', source: 'roads', filter: ['==', ['get', 't'], 1], paint: { 'line-color': '#f0ab00', 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 3, 10, 9], 'line-opacity': 0.18, 'line-blur': 3 } }, before);
+    m.addLayer({ id: 'nh-line', type: 'line', source: 'roads', paint: { 'line-color': ['case', ['==', ['get', 't'], 1], '#f0ab00', '#c98f2a'], 'line-width': ['interpolate', ['linear'], ['zoom'], 4, ['case', ['==', ['get', 't'], 1], 1.2, 0.5], 10, ['case', ['==', ['get', 't'], 1], 3, 1.5]], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0.9, 12, 0.35] } }, before);
+    m.addSource('rail', { type: 'geojson', data: D.rail });
+    m.addLayer({ id: 'rail-line', type: 'line', source: 'rail', paint: { 'line-color': dark ? '#b9b9c3' : '#555', 'line-width': 1, 'line-dasharray': [3, 2], 'line-opacity': 0.6 } }, before);
+    m.addSource('chg', { type: 'geojson', data: this.stationsGeo() });
+    m.addLayer({ id: 'chg-heat', type: 'heatmap', source: 'chg', maxzoom: 13, paint: { 'heatmap-weight': ['interpolate', ['linear'], ['get', 'kw'], 0, 0.3, 60, 1], 'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 4, 0.6, 12, 2.5], 'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 4, 6, 12, 22], 'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(0,0,0,0)', 0.2, '#5A1846', 0.4, '#900C3F', 0.6, '#C70039', 0.8, '#E3611C', 1, '#FFC300'], 'heatmap-opacity': 0.85 } });
+    m.addLayer({
+      id: 'chg-pt', type: 'circle', source: 'chg',
+      paint: {
+        'circle-color': ['case', ['>=', ['get', 'kw'], 50], CHG_COLORS.fast, ['==', ['get', 'dc'], 1], CHG_COLORS.dc, CHG_COLORS.slow],
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 1.3, 7, 2.4, 11, 4.5, 15, 8, 18, 11],
+        'circle-opacity': 0.9,
+        'circle-blur': ['interpolate', ['linear'], ['zoom'], 4, 0.4, 9, 0],
+        'circle-stroke-color': dark ? '#0b0b0c' : '#fff',
+        'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 8, 0, 12, 1.2],
+      },
+    });
+    // 3D buildings from the basemap's OpenMapTiles source, where it has one
+    const vs = Object.entries(m.getStyle().sources).find(([, s]) => s.type === 'vector');
+    if (vs) {
+      m.addLayer({ id: 'bldg-3d', type: 'fill-extrusion', source: vs[0], 'source-layer': 'building', minzoom: 14,
+        paint: { 'fill-extrusion-color': dark ? '#2b2f3a' : '#d9d4c7', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': 0.85 } }, 'chg-pt');
+    }
+    this.bindEvents();
+    this.apply();
+    this.paint();
+  }
+
+  stationsGeo() {
+    const rows = this.D.stations.rows;
+    return { type: 'FeatureCollection', features: rows.map((r, i) => ({ type: 'Feature', id: i, geometry: { type: 'Point', coordinates: [r[1], r[0]] }, properties: { i, kw: r[2], cls: r[3], dc: r[4], car: r[3] & 4 ? 1 : 0 } })) };
+  }
+
+  bindEvents() {
+    if (this.bound) return; this.bound = true;
+    const m = this.map;
+    let hov = null;
+    const clear = () => { if (hov) m.setFeatureState(hov, { hover: false }); hov = null; this.h.tip(null); };
+    for (const id of ['st-fill', 'di-fill']) {
+      m.on('mousemove', id, (e) => {
+        if (m.queryRenderedFeatures(e.point, { layers: ['chg-pt'] }).length) return;
+        const f = e.features[0]; if (!f) return;
+        const src = id === 'st-fill' ? 'states' : 'districts';
+        if (hov && hov.id !== f.id) m.setFeatureState(hov, { hover: false });
+        hov = { source: src, id: f.id }; m.setFeatureState(hov, { hover: true });
+        this.h.tip(e.point, src === 'states' ? 'state' : 'district', f.id);
+        m.getCanvas().style.cursor = 'pointer';
+      });
+      m.on('mouseleave', id, () => { clear(); m.getCanvas().style.cursor = ''; });
+      m.on('click', id, (e) => {
+        if (m.queryRenderedFeatures(e.point, { layers: ['chg-pt'] }).length) return;
+        const f = e.features[0]; if (f) this.h.click(id === 'st-fill' ? 'state' : 'district', f.id);
+      });
+    }
+    m.on('mouseenter', 'chg-pt', () => (m.getCanvas().style.cursor = 'pointer'));
+    m.on('mouseleave', 'chg-pt', () => (m.getCanvas().style.cursor = ''));
+    m.on('click', 'chg-pt', (e) => {
+      const f = e.features[0]; if (!f) return;
+      new maplibregl.Popup({ closeButton: true, maxWidth: '280px' }).setLngLat(f.geometry.coordinates).setHTML(this.h.stationHTML(f.properties.i)).addTo(m);
+    });
+  }
+
+  // colours per feature id: {state: {name: '#hex'}, district: {id: '#hex'}}
+  setColors(kind, colors) { this.colors[kind] = colors; this.paint(); }
+  paint() {
+    const m = this.map; if (!m.getSource('states')) return;
+    for (const [kind, src] of [['state', 'states'], ['district', 'districts']]) {
+      for (const [id, c] of Object.entries(this.colors[kind])) m.setFeatureState({ source: src, id: kind === 'district' ? +id : id }, { c });
+    }
+  }
+  set(k, v) { this.opts[k] = v; this.apply(); }
+  vis(id, on) { if (this.map.getLayer(id)) this.map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'); }
+  apply() {
+    const o = this.opts, m = this.map;
+    if (!m.getLayer('st-fill')) return;
+    const st = o.choro && o.geo === 'state', di = o.choro && o.geo === 'district';
+    ['st-fill', 'st-hl'].forEach((id) => this.vis(id, st)); ['di-fill', 'di-line', 'di-hl'].forEach((id) => this.vis(id, di));
+    this.vis('st-line', true);
+    this.vis('chg-pt', o.chg); this.vis('chg-heat', o.heat);
+    this.vis('nh-line', o.nh); this.vis('nh-glow', o.nh); this.vis('rail-line', o.rail); this.vis('bldg-3d', o.bldg);
+    const flt = ['all'];
+    if (o.fast) flt.push(['>=', ['get', 'kw'], 50]);
+    if (o.car) flt.push(['==', ['get', 'car'], 1]);
+    m.setFilter('chg-pt', flt.length > 1 ? flt : null);
+    m.setFilter('chg-heat', flt.length > 1 ? flt : null);
+    this.hex();
+    this.cities();
+  }
+  hex() {
+    if (!this.opts.hex) { this.overlay.setProps({ layers: [] }); return; }
+    const rows = this.D.stations.rows.filter((r) => (!this.opts.fast || r[2] >= 50) && (!this.opts.car || r[3] & 4));
+    this.overlay.setProps({
+      layers: [new deck.HexagonLayer({
+        id: 'hex', data: rows, getPosition: (r) => [r[1], r[0]], radius: 6000, elevationScale: 120, extruded: true, coverage: 0.88, upperPercentile: 99.5,
+        colorRange: [[90, 24, 70], [144, 12, 63], [199, 0, 57], [227, 97, 28], [241, 146, 14], [255, 195, 0]], opacity: 0.85, pickable: true,
+        material: { ambient: 0.6, diffuse: 0.6, shininess: 32 },
+      })],
+      getTooltip: ({ object }) => object && { text: `${object.count ?? object.points?.length} public charging stations in this 6 km hexagon`, style: { background: '#fff', color: '#000', borderRadius: '8px', fontSize: '12px', padding: '6px 9px' } },
+    });
+    if (this.map.getPitch() < 30) this.map.easeTo({ pitch: 50, bearing: -12, duration: 900 });
+  }
+  cities() {
+    this.cityMarkers.forEach((mk) => mk.remove()); this.cityMarkers = [];
+    if (!this.opts.city) return;
+    for (const [n, la, lo] of this.D.cities.slice(0, 30)) {
+      const el = document.createElement('div');
+      el.style.cssText = 'font:700 11px Inter,sans-serif;color:#fff;text-shadow:0 0 4px #000,0 0 2px #000;white-space:nowrap;pointer-events:none';
+      el.innerHTML = `<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#fff;margin-right:4px;vertical-align:middle"></span>${n.replace(/[<>&]/g, '')}`;
+      this.cityMarkers.push(new maplibregl.Marker({ element: el, anchor: 'left' }).setLngLat([lo, la]).addTo(this.map));
+    }
+  }
+  setAQ(points) {
+    this.aqMarkers.forEach((mk) => mk.remove()); this.aqMarkers = [];
+    for (const p of points || []) {
+      const el = document.createElement('div');
+      el.className = 'aq-pin'; el.style.background = p.color; el.textContent = Math.round(p.v);
+      this.aqMarkers.push(new maplibregl.Marker({ element: el }).setLngLat([p.lng, p.lat]).setPopup(new maplibregl.Popup({ offset: 14 }).setHTML(p.html)).addTo(this.map));
+    }
+  }
+  fitFeature(kind, key) {
+    const fc = kind === 'state' ? this.D.states : this.D.districts;
+    const f = fc.features.find((x) => (kind === 'state' ? x.properties.state === key : x.properties.id === key));
+    if (!f) return;
+    let a = 180, b = 90, c = -180, d = -90;
+    const walk = (co) => { if (typeof co[0] === 'number') { a = Math.min(a, co[0]); b = Math.min(b, co[1]); c = Math.max(c, co[0]); d = Math.max(d, co[1]); } else co.forEach(walk); };
+    walk(f.geometry.coordinates);
+    const pad = window.innerWidth > 900 ? { left: 340, top: 90, right: 410, bottom: 30 } : 20;
+    this.map.fitBounds([[a, b], [c, d]], { padding: pad, maxZoom: 11, duration: 900 });
+  }
+  tilt() { const p = this.map.getPitch() > 20; this.map.easeTo({ pitch: p ? 0 : 55, bearing: p ? 0 : -15, duration: 800 }); return !p; }
+  flyStreet(lng, lat) { this.map.flyTo({ center: [lng, lat], zoom: 16, pitch: 60, bearing: -20, duration: 3000 }); }
+}
