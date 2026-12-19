@@ -1,6 +1,6 @@
 # India Sustainable Mobility Dashboard
 
-Static web dashboard (MapLibre GL + deck.gl, no build step; street-level CARTO vector basemaps) on India's transport transition: Vahan EV registrations, BEE public charging stations, highways and rail, 2030 scenarios, CO₂ avoided, evidence from WRI India / CEEW / ITDP, methodology and data sources. Content pages use a WRI India-style editorial look; the map is an Uber/kepler-style dark street map with 3D hexagons.
+Static web dashboard (MapLibre GL + deck.gl, no build step; street-level CARTO vector basemaps) on India's transport transition: Vahan EV registrations, BEE public charging stations, highways and rail, 2030 scenarios, CO₂ avoided, evidence from WRI India / CEEW / ITDP, methodology and data sources. Content pages use a WRI India-style editorial look; the map is an Uber-style light street map (dark and colour basemaps optional) with 3D hexagons.
 
 - `docs/` is the site. GitHub Actions (`.github/workflows/deploy.yml`) publishes it to GitHub Pages on every push to `main` (Settings → Pages → Source: GitHub Actions).
 - `pipeline/build_data.py` rebuilds `docs/data/` from:

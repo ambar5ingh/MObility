@@ -13,7 +13,7 @@ export function setSegs(V) {
 // 2030 e-registrations per year for national-only segments (see Methodology)
 const NAT_TARGET = { policy: { bus: 7500, goods: 30000 }, ambitious: { bus: 12500, goods: 45000 } };
 export const SEG_LABEL = { '2w': 'Two-wheelers', '3w': 'Three-wheelers', '4w': 'Cars / passenger 4W', bus: 'Buses', goods: 'Trucks & goods', all: 'All segments' };
-export const SEG_COLOR = { '2w': '#4fc3f7', '3w': '#f0ab00', '4w': '#7bd389', bus: '#ff6b6b', goods: '#c084fc', all: '#ffffff' };
+export const SEG_COLOR = { '2w': '#2563eb', '3w': '#f0ab00', '4w': '#16a34a', bus: '#dc2626', goods: '#7c3aed', all: '#111111' };
 
 // Technical defaults. Sources are listed on the Methodology page.
 export const TECH = {

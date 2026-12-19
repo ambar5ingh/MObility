@@ -37,8 +37,8 @@ const LAYERS = {
   s2030: { name: 'Scenario: EV share of sales in 2030', geo: ['state'], seg: true, val: (s) => M.share(D.vahan, P, s, 2030, S.seg), f: (v) => pct(v, 0) },
   co2_2030: { name: 'Scenario: CO₂ avoided in 2030 (t/yr)', geo: ['state'], seg: true, val: (s) => M.avoided(D.vahan, P, s, 2030, S.seg), f: tonnes },
 };
-const RAMP = ['#3b1f4a', '#5A1846', '#900C3F', '#C70039', '#E3611C', '#F1920E', '#FFC300'];
-const DIVERGE = ['#2166ac', '#4393c3', '#92c5de', '#555555', '#fdb863', '#e66101', '#b2182b'];
+const RAMP = ['#fff6d5', '#fde9a6', '#fbd36b', '#f0ab00', '#d97f0e', '#a8560f', '#6b3410'];
+const DIVERGE = ['#b2182b', '#ef8a62', '#fddbc7', '#f2f2f2', '#d1e5f0', '#67a9cf', '#2166ac'];
 
 // ------------------------------------------------------------------ boot
 async function load() {
@@ -189,7 +189,7 @@ function render() {
     br = breaks(entries.map((e) => e[1]).filter((v) => v > 0));
   }
   const cols = {};
-  for (const [k, v] of entries) cols[k] = v == null || (!d.diverge && !(v > 0)) ? '#2a2a2d' : ramp[classOf(v, br)];
+  for (const [k, v] of entries) cols[k] = v == null || (!d.diverge && !(v > 0)) ? '#e7e5df' : ramp[classOf(v, br)];
   MM.setColors(useDist ? 'district' : 'state', cols);
   renderLegend(d, br, ramp);
   renderKPIs();
@@ -204,7 +204,7 @@ function renderLegend(d, br, ramp) {
   const f = d.f;
   let labels = '';
   if (br.length) labels = `<div class="ramp-labels"><span>${f(br[0])}</span><span>${f(br[Math.floor(br.length / 2)])}</span><span>${f(br[br.length - 1])}</span></div>`;
-  const chg = $('#ov-chg').checked ? `<div class="cat-legend"><div><span class="sw" style="background:${CHG_COLORS.slow}"></span>AC / slow</div><div><span class="sw" style="background:${CHG_COLORS.dc}"></span>DC &lt; 50 kW</div><div><span class="sw" style="background:${CHG_COLORS.fast}"></span>DC ≥ 50 kW</div><div><span class="sw" style="background:#f0ab00;height:3px;border-radius:0"></span>National corridor</div></div>` : '';
+  const chg = $('#ov-chg').checked ? `<div class="cat-legend"><div><span class="sw" style="background:${CHG_COLORS.slow}"></span>AC / slow</div><div><span class="sw" style="background:${CHG_COLORS.dc}"></span>DC &lt; 50 kW</div><div><span class="sw" style="background:${CHG_COLORS.fast}"></span>DC ≥ 50 kW</div><div><span class="sw" style="background:#1f2937;height:3px;border-radius:0"></span>National corridor</div></div>` : '';
   const aq = $('#ov-aq').checked ? `<div class="kv-note"><span class="live-dot"></span>PM2.5 now (µg/m³, CAMS model via Open-Meteo), coloured on CPCB NAQI bands. ${D.aqTime ? 'Updated ' + esc(D.aqTime) : ''}</div>` : '';
   $('#legend').innerHTML = `<div class="t">${esc(d.name)}</div><div class="ramp" style="background:linear-gradient(90deg,${ramp.join(',')})"></div>${labels}${chg}${aq}`;
 }
@@ -366,7 +366,7 @@ async function aqToggle() {
   MM.setAQ(aqPoints);
   render();
 }
-function alertLegend(msg) { $('#legend').insertAdjacentHTML('beforeend', `<div class="kv-note" style="color:#ff6b6b">${esc(msg)}</div>`); }
+function alertLegend(msg) { $('#legend').insertAdjacentHTML('beforeend', `<div class="kv-note" style="color:#c8102e">${esc(msg)}</div>`); }
 
 // ------------------------------------------------------------------ scenarios page
 function renderScenarios() {

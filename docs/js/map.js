@@ -1,4 +1,4 @@
-// MapLibre GL street-level map with deck.gl hexagons. Uber/kepler-style dark basemap by default.
+// MapLibre GL street-level map with deck.gl hexagons. Light street basemap by default.
 /* global maplibregl, deck */
 
 const STYLES = {
@@ -6,8 +6,8 @@ const STYLES = {
   streets: 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json',
   light: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
 };
-const BLANK = { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#0f1115' } }] };
-export const CHG_COLORS = { slow: '#4fc3f7', dc: '#f0ab00', fast: '#ff4d6d' };
+const BLANK = { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#f2f2f0' } }] };
+export const CHG_COLORS = { slow: '#2563eb', dc: '#7c3aed', fast: '#dc2626' };
 export const INDIA = [[68, 6.5], [97.5, 36.5]];
 
 export class MobilityMap {
@@ -15,9 +15,9 @@ export class MobilityMap {
     this.D = data; this.h = handlers;
     this.opts = { choro: true, chg: true, fast: false, car: false, hex: false, heat: false, nh: true, rail: false, bldg: false, city: false, geo: 'state' };
     this.colors = { state: {}, district: {} };
-    this.base = 'dark';
+    this.base = 'light';
     this.map = new maplibregl.Map({
-      container: el, style: STYLES.dark, bounds: INDIA, fitBoundsOptions: { padding: this.pad() },
+      container: el, style: STYLES.light, bounds: INDIA, fitBoundsOptions: { padding: this.pad() },
       maxZoom: 20, minZoom: 3, attributionControl: false, dragRotate: true, maxPitch: 70,
     });
     this.map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Vahan (MoRTH) · BEE · Natural Earth · Open-Meteo' }));
@@ -47,18 +47,18 @@ export class MobilityMap {
 
   addLayers() {
     const m = this.map, D = this.D, before = this.firstSymbol();
-    const dark = this.base === 'dark' || this.base === 'none';
+    const dark = this.base === 'dark';
     m.addSource('states', { type: 'geojson', data: D.states, promoteId: 'state' });
     m.addSource('districts', { type: 'geojson', data: D.districts, promoteId: 'id' });
     const fillOp = ['interpolate', ['linear'], ['zoom'], 4, dark ? 0.78 : 0.7, 7, 0.5, 10, 0.18, 13, 0];
     for (const [id, src] of [['st', 'states'], ['di', 'districts']]) {
       m.addLayer({ id: id + '-fill', type: 'fill', source: src, paint: { 'fill-color': ['coalesce', ['feature-state', 'c'], dark ? '#2a2a2d' : '#ddd'], 'fill-opacity': fillOp } }, before);
       m.addLayer({ id: id + '-line', type: 'line', source: src, paint: { 'line-color': dark ? 'rgba(255,255,255,.28)' : 'rgba(0,0,0,.25)', 'line-width': ['interpolate', ['linear'], ['zoom'], 4, id === 'st' ? 0.7 : 0.3, 9, id === 'st' ? 1.6 : 0.9] } }, before);
-      m.addLayer({ id: id + '-hl', type: 'line', source: src, paint: { 'line-color': '#f0ab00', 'line-width': ['case', ['boolean', ['feature-state', 'hover'], false], 2.5, 0] } });
+      m.addLayer({ id: id + '-hl', type: 'line', source: src, paint: { 'line-color': '#111', 'line-width': ['case', ['boolean', ['feature-state', 'hover'], false], 2.5, 0] } });
     }
     m.addSource('roads', { type: 'geojson', data: D.roads });
-    m.addLayer({ id: 'nh-glow', type: 'line', source: 'roads', filter: ['==', ['get', 't'], 1], paint: { 'line-color': '#f0ab00', 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 3, 10, 9], 'line-opacity': 0.18, 'line-blur': 3 } }, before);
-    m.addLayer({ id: 'nh-line', type: 'line', source: 'roads', paint: { 'line-color': ['case', ['==', ['get', 't'], 1], '#f0ab00', '#c98f2a'], 'line-width': ['interpolate', ['linear'], ['zoom'], 4, ['case', ['==', ['get', 't'], 1], 1.2, 0.5], 10, ['case', ['==', ['get', 't'], 1], 3, 1.5]], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0.9, 12, 0.35] } }, before);
+    m.addLayer({ id: 'nh-glow', type: 'line', source: 'roads', filter: ['==', ['get', 't'], 1], paint: { 'line-color': dark ? '#f0ab00' : '#111', 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 3, 10, 9], 'line-opacity': 0.12, 'line-blur': 3 } }, before);
+    m.addLayer({ id: 'nh-line', type: 'line', source: 'roads', paint: { 'line-color': dark ? ['case', ['==', ['get', 't'], 1], '#f0ab00', '#c98f2a'] : ['case', ['==', ['get', 't'], 1], '#1f2937', '#6b7280'], 'line-width': ['interpolate', ['linear'], ['zoom'], 4, ['case', ['==', ['get', 't'], 1], 1.2, 0.5], 10, ['case', ['==', ['get', 't'], 1], 3, 1.5]], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0.9, 12, 0.35] } }, before);
     m.addSource('rail', { type: 'geojson', data: D.rail });
     m.addLayer({ id: 'rail-line', type: 'line', source: 'rail', paint: { 'line-color': dark ? '#b9b9c3' : '#555', 'line-width': 1, 'line-dasharray': [3, 2], 'line-opacity': 0.6 } }, before);
     m.addSource('chg', { type: 'geojson', data: this.stationsGeo() });
@@ -151,7 +151,7 @@ export class MobilityMap {
     this.overlay.setProps({
       layers: [new deck.HexagonLayer({
         id: 'hex', data: rows, getPosition: (r) => [r[1], r[0]], radius: 6000, elevationScale: 120, extruded: true, coverage: 0.88, upperPercentile: 99.5,
-        colorRange: [[90, 24, 70], [144, 12, 63], [199, 0, 57], [227, 97, 28], [241, 146, 14], [255, 195, 0]], opacity: 0.85, pickable: true,
+        colorRange: [[255, 237, 160], [254, 217, 118], [254, 178, 76], [253, 141, 60], [240, 59, 32], [189, 0, 38]], opacity: 0.85, pickable: true,
         material: { ambient: 0.6, diffuse: 0.6, shininess: 32 },
       })],
       getTooltip: ({ object }) => object && { text: `${object.count ?? object.points?.length} public charging stations in this 6 km hexagon`, style: { background: '#fff', color: '#000', borderRadius: '8px', fontSize: '12px', padding: '6px 9px' } },
@@ -163,8 +163,8 @@ export class MobilityMap {
     if (!this.opts.city) return;
     for (const [n, la, lo] of this.D.cities.slice(0, 30)) {
       const el = document.createElement('div');
-      el.style.cssText = 'font:700 11px Inter,sans-serif;color:#fff;text-shadow:0 0 4px #000,0 0 2px #000;white-space:nowrap;pointer-events:none';
-      el.innerHTML = `<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#fff;margin-right:4px;vertical-align:middle"></span>${n.replace(/[<>&]/g, '')}`;
+      el.style.cssText = 'font:700 11px Inter,sans-serif;color:#111;text-shadow:0 0 4px #fff,0 0 2px #fff,0 0 2px #fff;white-space:nowrap;pointer-events:none';
+      el.innerHTML = `<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#111;margin-right:4px;vertical-align:middle"></span>${n.replace(/[<>&]/g, '')}`;
       this.cityMarkers.push(new maplibregl.Marker({ element: el, anchor: 'left' }).setLngLat([lo, la]).addTo(this.map));
     }
   }
