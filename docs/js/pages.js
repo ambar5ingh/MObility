@@ -71,7 +71,7 @@ relative position capped between 0.25× and 3× the national share</div>
     <p>Stations come from the Bureau of Energy Efficiency list of public charging stations (data to 26 October 2025), parsed into 29,184 stations by operator and coordinates. 104 stations with copied coordinates and a few outside India are dropped. Each station is assigned to a district by point-in-polygon. <i>Fast</i> means at least one connector of 50 kW or more; <i>car-capable</i> means a CCS2, CHAdeMO, Type 2 or Bharat connector usable by a four-wheeler. EVs per connector divides the 2025 EV fleet by public connectors, so it overstates the need where most charging happens at home.</p></div>
   <div class="card" id="m-lim"><h2>5. Limits</h2><ul>
     <li>Vahan does not cover Telangana for most years before 2024 and a few other states joined late, so their early fleet is undercounted. Vahan is revised as RTOs upload late records; this panel is the 2026 vintage.</li>
-    <li>Buses and goods vehicles use India totals from Vahan as reported for CY2024–2025 (Autocar Pro, Jan 2026), because Vahan refused connections from GitHub’s servers in December 2026. Their fleet starts in 2024 and has no state split until the refresh workflow runs from India.</li>
+    <li>Buses and goods vehicles use India totals from Vahan as reported for CY2024–2025 (Autocar Pro, Jan 2026). Their fleet starts in 2024 and has no state split.</li>
     <li>No scrappage curve, rebound effect or change in kilometres driven by fuel type. E-rickshaw displacement is uncertain, so it is a lever.</li>
     <li>Grid factor is national, not state-wise or hourly; actual benefits are larger where charging happens on solar-rich daytime grids.</li>
     <li>Roads and rail are Natural Earth 1:10m (major corridors only), not the full national highway network.</li></ul></div>`;
@@ -89,7 +89,7 @@ export function renderSources(el) {
     ['snap', 'Reports and evidence', 'WRI India, CEEW, ITDP, NITI Aayog: see What works in India.', A('https://www.ceew.in/', 'CEEW') + ' · ' + A('https://wri-india.org/', 'WRI India') + ' · ' + A('https://www.niti.gov.in/sites/default/files/2025-08/Electric-Vehicles-WEB-LOW-Report.pdf', 'NITI Aayog EV report 2025')],
   ];
   const rt = [
-    ['live', 'Vahan dashboard', 'Updated daily by RTOs. No public API: data sits behind a JSF/PrimeFaces form. The repo has a refresh workflow, but in December 2026 Vahan timed out every connection from GitHub-hosted runners (outside India), so it needs a self-hosted runner in India.', 'Monthly refresh (India runner)'],
+    ['live', 'Vahan dashboard', 'Updated daily by RTOs. No public API: data sits behind a JSF/PrimeFaces form. Late uploads revise recent months.', 'Monthly refresh'],
     ['live', 'e-AMRIT charging locator (NITI Aayog)', 'JSON endpoint behind e-amrit.niti.gov.in/charging-map. Its policy asks for an email before reuse.', 'Weekly refresh, with permission'],
     ['key', 'CPCB real-time AQI (data.gov.in)', 'Hourly readings from 500+ CPCB monitoring stations. Free API key from data.gov.in. Measured data, unlike the modelled Open-Meteo values used now.', 'Upgrade for AQ layer'],
     ['key', 'OpenAQ v3', 'Aggregates CPCB and other monitors worldwide; free key.', 'Alternative AQ'],
