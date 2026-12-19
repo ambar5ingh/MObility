@@ -16,6 +16,7 @@ export class MobilityMap {
     this.opts = { choro: true, chg: true, fast: false, car: false, hex: false, heat: false, nh: true, rail: false, bldg: false, city: false, geo: 'state' };
     this.colors = { state: {}, district: {} };
     this.base = 'light';
+    this.is3d = false;   // 2D by default; only the 3D tilt button turns on pitch
     this.map = new maplibregl.Map({
       container: el, style: STYLES.light, bounds: INDIA, fitBoundsOptions: { padding: this.pad() },
       maxZoom: 20, minZoom: 3, attributionControl: false, dragRotate: true, maxPitch: 70,
@@ -37,7 +38,7 @@ export class MobilityMap {
     this.cityMarkers = [];
   }
   pad() { return window.innerWidth > 900 ? { left: 340, top: 80, right: 30, bottom: 30 } : 20; }
-  fitIndia() { this.map.fitBounds(INDIA, { padding: this.pad(), pitch: 0, bearing: 0, duration: 900 }); }
+  fitIndia() { this.map.fitBounds(INDIA, { padding: this.pad(), pitch: this.is3d ? 45 : 0, bearing: 0, duration: 900 }); }
 
   setBase(name) {
     this.base = name; this.styleFailed = false;
@@ -156,7 +157,6 @@ export class MobilityMap {
       })],
       getTooltip: ({ object }) => object && { text: `${object.count ?? object.points?.length} public charging stations in this 6 km hexagon`, style: { background: '#fff', color: '#000', borderRadius: '8px', fontSize: '12px', padding: '6px 9px' } },
     });
-    if (this.map.getPitch() < 30) this.map.easeTo({ pitch: 50, bearing: -12, duration: 900 });
   }
   cities() {
     this.cityMarkers.forEach((mk) => mk.remove()); this.cityMarkers = [];
@@ -186,6 +186,6 @@ export class MobilityMap {
     const pad = window.innerWidth > 900 ? { left: 340, top: 90, right: 410, bottom: 30 } : 20;
     this.map.fitBounds([[a, b], [c, d]], { padding: pad, maxZoom: 11, duration: 900 });
   }
-  tilt() { const p = this.map.getPitch() > 20; this.map.easeTo({ pitch: p ? 0 : 55, bearing: p ? 0 : -15, duration: 800 }); return !p; }
-  flyStreet(lng, lat) { this.map.flyTo({ center: [lng, lat], zoom: 16, pitch: 60, bearing: -20, duration: 3000 }); }
+  tilt() { this.is3d = !this.is3d; this.map.easeTo({ pitch: this.is3d ? 55 : 0, bearing: this.is3d ? -15 : 0, duration: 800 }); return this.is3d; }
+  flyStreet(lng, lat) { this.map.flyTo({ center: [lng, lat], zoom: 16, pitch: this.is3d ? 60 : 0, bearing: this.is3d ? -20 : 0, duration: 3000 }); }
 }
