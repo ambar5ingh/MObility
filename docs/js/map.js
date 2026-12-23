@@ -74,14 +74,18 @@ export class MobilityMap {
   tameBasemap() {
     const m = this.map;
     for (const l of m.getStyle().layers) {
+      // the basemap's region (state/province) names: replaced by this dashboard's own state labels
+      if (l.type === 'symbol' && /(^|[_-])(state|province)/i.test(l.id)) m.setLayoutProperty(l.id, 'visibility', 'none');
       if (l['source-layer'] === 'boundary') m.setFilter(l.id, ['all', ['>=', ['to-number', ['get', 'admin_level'], 0], 3], ['!=', ['get', 'disputed'], 1], ['!', ['has', 'claimed_by']]]);
       if (l.type === 'fill-extrusion' || (l['source-layer'] === 'building' && l.type === 'fill' && /3d/i.test(l.id))) m.setLayoutProperty(l.id, 'visibility', 'none');
     }
   }
   textFont() {
-    const l = this.map.getStyle().layers.find((x) => x.type === 'symbol' && x.layout?.['text-font'] && !Array.isArray(x.layout['text-font'][0]));
-    const f = l?.layout['text-font'];
-    return Array.isArray(f) ? f.filter((x) => typeof x === 'string' && !/italic/i.test(x)).slice(0, 2) : ['Noto Sans Regular'];
+    for (const l of this.map.getStyle().layers) {
+      const f = l.type === 'symbol' && l.layout?.['text-font'];
+      if (Array.isArray(f) && f.length && f.every((x) => typeof x === 'string') && f.some((x) => /regular/i.test(x))) return f;
+    }
+    return ['Noto Sans Regular'];
   }
   addLayers() {
     const m = this.map, D = this.D, before = this.firstSymbol();
