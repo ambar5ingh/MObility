@@ -108,23 +108,23 @@ export function stateGaps() {
 // all the numbers for one state (used by compare and the report card)
 export function stateMetrics(s) {
   const { D, M, P, stateProps } = C, V = D.vahan, p = stateProps[s];
-  const r = M.reg(V, s, 2025, 'all'), r24 = M.reg(V, s, 2024, 'all'), r22 = M.reg(V, s, 2022, 'all');
-  const fleet = M.stock(V, P, s, 2025, 'all');
+  const r = M.reg(V, s, M.LAST, 'all'), r24 = M.reg(V, s, M.LAST - 1, 'all'), r22 = M.reg(V, s, M.LAST - 3, 'all');
+  const fleet = M.stock(V, P, s, M.LAST, 'all');
   const sg = stateGaps()[s] || { km: 0, unc: 0 };
   return {
     ev: r.ev, share: r.tot ? r.ev / r.tot : null, yoy: r24.ev ? r.ev / r24.ev - 1 : null, cagr: r22.ev > 100 ? Math.pow(r.ev / r22.ev, 1 / 3) - 1 : null,
-    s2w: M.share(V, P, s, 2025, '2w'), s3w: M.share(V, P, s, 2025, '3w'), s4w: M.share(V, P, s, 2025, '4w'),
-    fleet, co2: M.avoided(V, P, s, 2025, 'all'), pm: M.pollutant(V, P, s, 2025, 'all', 'pm'), nox: M.pollutant(V, P, s, 2025, 'all', 'nox'),
+    s2w: M.share(V, P, s, M.LAST, '2w'), s3w: M.share(V, P, s, M.LAST, '3w'), s4w: M.share(V, P, s, M.LAST, '4w'),
+    fleet, co2: M.avoided(V, P, s, M.LAST, 'all'), pm: M.pollutant(V, P, s, M.LAST, 'all', 'pm'), nox: M.pollutant(V, P, s, M.LAST, 'all', 'nox'),
     st: p.ev[0], con: p.ev[1], fast: p.ev[2], dens: p.area ? (p.ev[0] / p.area) * 1000 : null, perCon: p.ev[1] ? fleet / p.ev[1] : null,
     cov: sg.km ? 1 - sg.unc / sg.km : null, corridor: sg.km,
     s30: M.share(V, P, s, 2030, 'all'), fleet30: M.stock(V, P, s, 2030, 'all'), co230: M.avoided(V, P, s, 2030, 'all'),
     pol: POLICY[s]?.date || null,
   };
 }
-const METRICS = [
-  ['ev', 'EVs registered 2025', (v) => C.big(v)], ['share', 'EV share of new registrations 2025', (v) => C.pct(v)], ['yoy', 'Growth on 2024', (v) => (v == null ? '–' : (v > 0 ? '+' : '') + C.pct(v, 0))], ['cagr', 'Growth per year 2022–25', (v) => C.pct(v, 0)],
+const METRICS = () => [
+  ['ev', `EVs registered ${C.M.YL()}`, (v) => C.big(v)], ['share', `EV share of new registrations ${C.M.YL()}`, (v) => C.pct(v)], ['yoy', `Growth on ${C.M.LAST - 1}`, (v) => (v == null ? '–' : (v > 0 ? '+' : '') + C.pct(v, 0))], ['cagr', `Growth per year ${C.M.LAST - 3}–${String(C.M.LAST).slice(2)}`, (v) => C.pct(v, 0)],
   ['s2w', '2W EV share', (v) => C.pct(v)], ['s3w', '3W EV share', (v) => C.pct(v)], ['s4w', 'Car EV share', (v) => C.pct(v)],
-  ['fleet', 'EVs on the road', (v) => C.big(v)], ['co2', 'CO₂ avoided 2025', (v) => C.tonnes(v)], ['pm', 'Tailpipe PM2.5 avoided 2025', (v) => C.fmt(v, 1) + ' t'], ['nox', 'Tailpipe NOx avoided 2025', (v) => C.fmt(v, 0) + ' t'],
+  ['fleet', 'EVs on the road', (v) => C.big(v)], ['co2', `CO₂ avoided ${C.M.YL()}`, (v) => C.tonnes(v)], ['pm', `Tailpipe PM2.5 avoided ${C.M.YL()}`, (v) => C.fmt(v, 1) + ' t'], ['nox', `Tailpipe NOx avoided ${C.M.YL()}`, (v) => C.fmt(v, 0) + ' t'],
   ['st', 'Public charging stations', (v) => C.fmt(v)], ['fast', 'Fast DC ≥ 50 kW', (v) => C.fmt(v)], ['dens', 'Stations per 1,000 km²', (v) => C.fmt(v, 1)], ['perCon', 'EVs per public connector', (v) => C.fmt(v), true],
   ['cov', 'Corridor km within 25 km of a fast charger', (v) => C.pct(v, 0)],
   ['pol', 'State EV policy since', (v) => v || 'none listed', null, true], ['s30', 'EV share 2030 (scenario)', (v) => C.pct(v, 0)], ['co230', 'CO₂ avoided 2030 (scenario)', (v) => C.tonnes(v)],
@@ -137,16 +137,16 @@ export function renderCompare() {
   if (!pick.length) pick = ['Kerala', 'Karnataka', 'Uttar Pradesh'].filter((s) => C.stateProps[s]);
   const sel = (i) => `<label class="dd"><span class="dd-l"><i class="cmp-dot" style="background:${PALETTE[i]}"></i>State ${i + 1}</span><select data-i="${i}"><option value="">${i < 2 ? 'Pick a state' : '(optional)'}</option>${states.map((s) => `<option${pick[i] === s ? ' selected' : ''}>${C.esc(s)}</option>`).join('')}</select></label>`;
   const M = C.M, V = C.D.vahan, P = C.P;
-  const yrs = V.years.filter((y) => y >= 2018);
+  const yrs = V.years.filter((y) => y >= 2018 && y <= M.LAST);
   const rows = pick.map((s) => [s, stateMetrics(s)]);
   const best = {};
-  for (const [k, , , rev, skip] of METRICS) { if (skip) continue; const vals = rows.map((r) => r[1][k]).filter((v) => v != null); if (vals.length > 1) best[k] = rev ? Math.min(...vals) : Math.max(...vals); }
+  for (const [k, , , rev, skip] of METRICS()) { if (skip) continue; const vals = rows.map((r) => r[1][k]).filter((v) => v != null); if (vals.length > 1) best[k] = rev ? Math.min(...vals) : Math.max(...vals); }
   el.innerHTML = `<div class="hero"><div class="hero-kicker">Compare</div><h1 class="hero-title">Compare states side by side</h1><p class="hero-sub">Pick two to four states. The best value in each row is highlighted. Scenario rows follow the pathway set on the Map page (${C.esc(M.SCENARIOS[P.scenario].name)}).</p></div>
     <div class="card cmp-pick">${[0, 1, 2, 3].map(sel).join('')}</div>
     ${rows.length ? `<div class="card"><h2>EV share of new registrations, all segments</h2><div class="chart-legend">${rows.map(([s], i) => `<span><i style="background:${PALETTE[i]}"></i>${C.esc(s)}${POLICY[s] ? ` <small>(policy ${POLICY[s].date.slice(0, 4)})</small>` : ''}</span>`).join('')}</div>
       ${seriesChart(yrs, rows.map(([s], i) => ({ c: PALETTE[i], v: yrs.map((y) => M.share(V, P, s, y, 'all')) })), (v) => C.fmt(v * 100, 0) + '%')}</div>
     <div class="card"><h2>Key numbers</h2><div class="tbl-wrap"><table class="tbl cmp-tbl"><thead><tr><th>Metric</th>${rows.map(([s], i) => `<th class="num"><i class="cmp-dot" style="background:${PALETTE[i]}"></i>${C.esc(s)}</th>`).join('')}</tr></thead><tbody>
-      ${METRICS.map(([k, label, f]) => `<tr><td>${label}</td>${rows.map(([, m]) => `<td class="num${best[k] != null && m[k] === best[k] ? ' best' : ''}">${f(m[k])}</td>`).join('')}</tr>`).join('')}
+      ${METRICS().map(([k, label, f]) => `<tr><td>${label}</td>${rows.map(([, m]) => `<td class="num${best[k] != null && m[k] === best[k] ? ' best' : ''}">${f(m[k])}</td>`).join('')}</tr>`).join('')}
     </tbody></table></div>
     <div class="cmp-actions">${rows.map(([s]) => `<button class="btn-ghost" data-rep="${C.esc(s)}">${C.esc(s)} report card</button>`).join('')}</div></div>` : ''}`;
   C.$$('#compare-body select').forEach((x) => (x.onchange = () => {
@@ -257,12 +257,12 @@ export function renderTCO() {
 // ------------------------------------------------------------------ 7. policy tracker
 export function renderPolicies() {
   const el = C.$('#policy-body'), V = C.D.vahan, M = C.M, P = C.P;
-  const rows = Object.keys(C.stateProps).filter((s) => V.states[s]).map((s) => ({ s, p: POLICY[s], sh: M.share(V, P, s, 2025, 'all'), sh2: M.share(V, P, s, 2025, '2w'), pre: POLICY[s] ? (() => { const y = +POLICY[s].date.slice(0, 4); return y > 2015 ? M.share(V, P, s, y - 1, 'all') : null; })() : null }))
+  const rows = Object.keys(C.stateProps).filter((s) => V.states[s]).map((s) => ({ s, p: POLICY[s], sh: M.share(V, P, s, M.LAST, 'all'), sh2: M.share(V, P, s, M.LAST, '2w'), pre: POLICY[s] ? (() => { const y = +POLICY[s].date.slice(0, 4); return y > 2015 ? M.share(V, P, s, y - 1, 'all') : null; })() : null }))
     .sort((a, b) => (a.p ? a.p.date : '9') .localeCompare(b.p ? b.p.date : '9') || b.sh - a.sh);
   const withP = rows.filter((r) => r.p), noP = rows.filter((r) => !r.p);
   const avg = (rs) => rs.reduce((a, r) => a + r.sh, 0) / (rs.length || 1);
-  el.innerHTML = `<div class="hero"><div class="hero-kicker">Policy tracker</div><h1 class="hero-title">State EV policies next to adoption</h1><p class="hero-sub">${withP.length} states and UTs have a notified EV policy. Their average 2025 EV share of new registrations is ${C.pct(avg(withP))}, against ${C.pct(avg(noP))} for the ${noP.length} without one. Policy is not the only driver (income, fuel prices, local makers and e-rickshaws matter too), so read this as a pattern, not proof.</p></div>
-    <div class="card"><div class="card-head"><h2>Policies and incentives</h2><button class="btn-ghost" id="pol-map">Map: years since policy</button></div><div class="tbl-wrap"><table class="tbl pol-tbl"><thead><tr><th>State</th><th>Policy (effective)</th><th>2W</th><th>3W</th><th>Car</th><th>Bus</th><th>Road tax</th><th>Registration</th><th class="num">EV share year before</th><th class="num">EV share 2025</th></tr></thead><tbody>
+  el.innerHTML = `<div class="hero"><div class="hero-kicker">Policy tracker</div><h1 class="hero-title">State EV policies next to adoption</h1><p class="hero-sub">${withP.length} states and UTs have a notified EV policy. Their average ${M.YL()} EV share of new registrations is ${C.pct(avg(withP))}, against ${C.pct(avg(noP))} for the ${noP.length} without one. Policy is not the only driver (income, fuel prices, local makers and e-rickshaws matter too), so read this as a pattern, not proof.</p></div>
+    <div class="card"><div class="card-head"><h2>Policies and incentives</h2><button class="btn-ghost" id="pol-map">Map: years since policy</button></div><div class="tbl-wrap"><table class="tbl pol-tbl"><thead><tr><th>State</th><th>Policy (effective)</th><th>2W</th><th>3W</th><th>Car</th><th>Bus</th><th>Road tax</th><th>Registration</th><th class="num">EV share year before</th><th class="num">EV share ${M.YL()}</th></tr></thead><tbody>
       ${rows.map((r) => `<tr><td><b>${C.esc(r.s)}</b></td><td>${r.p ? `<a href="${C.esc(r.p.url)}" target="_blank" rel="noopener">${C.esc(r.p.name)}</a> <small>${r.p.date}</small>` : '<span class="muted">No state policy listed</span>'}</td>${['2w', '3w', '4w', 'bus'].map((g) => `<td>${r.p ? incText(r.p.inc?.[g]) + (r.p.range && r.p.inc?.[g] ? '+' : '') : ''}</td>`).join('')}<td>${r.p?.rt ? r.p.rt + '% waived' : r.p ? '–' : ''}</td><td>${r.p?.reg ? r.p.reg + '% waived' : r.p ? '–' : ''}</td><td class="num">${r.pre == null ? '–' : C.pct(r.pre)}</td><td class="num"><b>${C.pct(r.sh)}</b></td></tr>`).join('')}
     </tbody></table></div>
     <p class="hint">Incentives as listed in the <a href="${POLICY_SRC.matrix}" target="_blank" rel="noopener">CEEW State EV Policy Matrix</a> (“+” = a range, lower end shown). Policy months from the <a href="${POLICY_SRC.dates}" target="_blank" rel="noopener">ev-policy-impact project</a>, which checks each date against the notification. Many state subsidies have since expired or hit their vehicle caps; Karnataka, Telangana, Andhra Pradesh, MP, Uttarakhand, West Bengal and Bihar focus on manufacturing and charging rather than buyer subsidies. Central support: PM E-DRIVE (e-2W up to ₹5,000 to FY2028, e-buses, e-trucks and chargers) and PM-eBus Sewa.</p></div>`;
@@ -278,7 +278,7 @@ export function renderReport() {
   const M = C.M, V = C.D.vahan, P = C.P, m = stateMetrics(s);
   const all = states.map((x) => [x, stateMetrics(x)]);
   const rank = (k, rev) => { const arr = all.filter(([, y]) => y[k] != null).sort((a, b) => (rev ? a[1][k] - b[1][k] : b[1][k] - a[1][k])); return arr.findIndex(([x]) => x === s) + 1 + ' / ' + arr.length; };
-  const yrs = V.years.filter((y) => y >= 2018), yrs2 = [...yrs, 2026, 2027, 2028, 2029, 2030];
+  const yrs = V.years.filter((y) => y >= 2018 && y <= M.LAST), yrs2 = [...yrs]; for (let y = M.LAST + 1; y <= M.HORIZON; y++) yrs2.push(y);
   const segs = M.SEGS.filter((g) => !M.NAT_ONLY.includes(g));
   const pol = POLICY[s];
   const target = M.share(V, P, s, 2030, 'all');
@@ -286,24 +286,24 @@ export function renderReport() {
   const gaps = Object.values(C.distProps).filter((p) => C.canonState(p.st) === s && p.gap).map((p) => ({ d: p.d, score: C.D.gaps?.score_by_id[p.id] ?? 0, uncovered_km: p.gap[1], fast: p.gap[2] })).sort((a, b) => b.score - a.score).slice(0, 5);
   const today = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
   el.innerHTML = picker + `<article class="report">
-    <header class="rep-head"><div><div class="rep-kicker">State EV report card · ${today}</div><h1>${C.esc(s)}</h1><div class="rep-sub">Scenario: ${C.esc(M.SCENARIOS[P.scenario].name)} · Data: Vahan to Dec 2025, BEE chargers to Oct 2025</div></div><img src="assets/mark.svg" alt="" class="rep-mark"></header>
+    <header class="rep-head"><div><div class="rep-kicker">State EV report card · ${today}</div><h1>${C.esc(s)}</h1><div class="rep-sub">Scenario: ${C.esc(M.SCENARIOS[P.scenario].name)} · Data: Vahan to ${M.PARTIAL ? M.PARTIAL.asof : 'Dec ' + M.LAST}, BEE chargers to Oct 2025</div></div><img src="assets/mark.svg" alt="" class="rep-mark"></header>
     <section class="rep-kpis">
-      ${[['EV share 2025', C.pct(m.share), 'Rank ' + rank('share')], ['EVs registered 2025', C.big(m.ev), 'Rank ' + rank('ev')], ['Growth on 2024', m.yoy == null ? '–' : (m.yoy > 0 ? '+' : '') + C.pct(m.yoy, 0), 'Rank ' + rank('yoy')], ['EVs on the road', C.big(m.fleet), 'Rank ' + rank('fleet')], ['CO₂ avoided 2025', C.tonnes(m.co2), 'Rank ' + rank('co2')], ['Public stations', C.fmt(m.st), 'Rank ' + rank('st')], ['EVs per connector', C.fmt(m.perCon), 'Rank ' + rank('perCon', true) + ' (fewer is better)'], ['Corridor within 25 km of fast DC', C.pct(m.cov, 0), 'Rank ' + rank('cov')]].map(([k, v, r]) => `<div><span>${k}</span><b>${v}</b><em>${r}</em></div>`).join('')}
+      ${[[`EV share ${M.YL()}`, C.pct(m.share), 'Rank ' + rank('share')], [`EVs registered ${M.YL()}`, C.big(m.ev), 'Rank ' + rank('ev')], [`Growth on ${M.LAST - 1}`, m.yoy == null ? '–' : (m.yoy > 0 ? '+' : '') + C.pct(m.yoy, 0), 'Rank ' + rank('yoy')], ['EVs on the road', C.big(m.fleet), 'Rank ' + rank('fleet')], [`CO₂ avoided ${M.YL()}`, C.tonnes(m.co2), 'Rank ' + rank('co2')], ['Public stations', C.fmt(m.st), 'Rank ' + rank('st')], ['EVs per connector', C.fmt(m.perCon), 'Rank ' + rank('perCon', true) + ' (fewer is better)'], ['Corridor within 25 km of fast DC', C.pct(m.cov, 0), 'Rank ' + rank('cov')]].map(([k, v, r]) => `<div><span>${k}</span><b>${v}</b><em>${r}</em></div>`).join('')}
     </section>
     <section class="rep-two">
       <div><h3>EV share of new registrations, by segment</h3>
         <div class="chart-legend">${segs.map((g) => `<span><i style="background:${M.SEG_COLOR[g]}"></i>${M.SEG_LABEL[g]}</span>`).join('')}<span>dashed = scenario</span></div>
-        ${seriesChart(yrs2, segs.flatMap((g) => [{ c: M.SEG_COLOR[g], v: yrs2.map((y) => (y <= 2025 ? M.share(V, P, s, y, g) : null)) }, { c: M.SEG_COLOR[g], dash: 1, v: yrs2.map((y) => (y >= 2025 ? M.share(V, P, s, y, g) : null)) }]), (v) => C.fmt(v * 100, 0) + '%', { h: 420, keep: 1, marks: fy && fy >= 2018 ? [{ frac: fy - 2018, c: '#111', label: 'State EV policy' }] : [] })}
+        ${seriesChart(yrs2, segs.flatMap((g) => [{ c: M.SEG_COLOR[g], v: yrs2.map((y) => (y <= M.LAST ? M.share(V, P, s, y, g) : null)) }, { c: M.SEG_COLOR[g], dash: 1, v: yrs2.map((y) => (y >= M.LAST ? M.share(V, P, s, y, g) : null)) }]), (v) => C.fmt(v * 100, 0) + '%', { h: 420, keep: 1, marks: fy && fy >= 2018 ? [{ frac: fy - 2018, c: '#111', label: 'State EV policy' }] : [] })}
       </div>
-      <div><h3>Registrations by segment, 2025</h3><table class="tbl"><thead><tr><th>Segment</th><th class="num">EVs</th><th class="num">Share</th><th class="num">2030</th></tr></thead><tbody>
-        ${segs.map((g) => { const r = M.reg(V, s, 2025, g); return `<tr><td>${M.SEG_LABEL[g]}</td><td class="num">${C.fmt(r.ev)}</td><td class="num">${C.pct(r.tot ? r.ev / r.tot : 0)}</td><td class="num">${C.pct(M.share(V, P, s, 2030, g), 0)}</td></tr>`; }).join('')}
+      <div><h3>Registrations by segment, ${M.YL()}</h3><table class="tbl"><thead><tr><th>Segment</th><th class="num">EVs</th><th class="num">Share</th><th class="num">2030</th></tr></thead><tbody>
+        ${segs.map((g) => { const r = M.reg(V, s, M.LAST, g); return `<tr><td>${M.SEG_LABEL[g]}</td><td class="num">${C.fmt(r.ev)}</td><td class="num">${C.pct(r.tot ? r.ev / r.tot : 0)}</td><td class="num">${C.pct(M.share(V, P, s, 2030, g), 0)}</td></tr>`; }).join('')}
       </tbody></table>
-      <h3>The 2030 gap</h3><p class="rep-gap">${C.esc(s)} is at <b>${C.pct(m.share)}</b> EV share today. The scenario needs <b>${C.pct(target, 0)}</b> by 2030, which is ${C.fmt(Math.max(0, target - (m.share || 0)) * 100, 1)} percentage points more, or about <b>${C.big(M.projReg(V, P, s, 2030, 'all').ev)}</b> EVs a year by 2030 against ${C.big(m.ev)} in 2025. Holding today's EVs per connector would need about <b>${m.con ? C.fmt((m.fleet30 / Math.max(1, m.fleet)) * m.con) : '–'}</b> public connectors (now ${C.fmt(m.con)}).</p></div>
+      <h3>The 2030 gap</h3><p class="rep-gap">${C.esc(s)} is at <b>${C.pct(m.share)}</b> EV share today. The scenario needs <b>${C.pct(target, 0)}</b> by 2030, which is ${C.fmt(Math.max(0, target - (m.share || 0)) * 100, 1)} percentage points more, or about <b>${C.big(M.projReg(V, P, s, 2030, 'all').ev)}</b> EVs a year by 2030 against ${C.big(m.ev)} in ${M.YL()}. Holding today's EVs per connector would need about <b>${m.con ? C.fmt((m.fleet30 / Math.max(1, m.fleet)) * m.con) : '–'}</b> public connectors (now ${C.fmt(m.con)}).</p></div>
     </section>
     <section class="rep-two">
       <div><h3>Climate and health</h3><table class="tbl"><tbody>
-        <tr><td>CO₂ avoided 2025</td><td class="num">${C.tonnes(m.co2)}</td></tr><tr><td>CO₂ avoided 2030 (scenario)</td><td class="num">${C.tonnes(m.co230)}</td></tr>
-        <tr><td>Tailpipe PM2.5 avoided 2025</td><td class="num">${C.fmt(m.pm, 1)} t</td></tr><tr><td>Tailpipe NOx avoided 2025</td><td class="num">${C.fmt(m.nox, 0)} t</td></tr>
+        <tr><td>CO₂ avoided ${M.YL()}</td><td class="num">${C.tonnes(m.co2)}</td></tr><tr><td>CO₂ avoided 2030 (scenario)</td><td class="num">${C.tonnes(m.co230)}</td></tr>
+        <tr><td>Tailpipe PM2.5 avoided ${M.YL()}</td><td class="num">${C.fmt(m.pm, 1)} t</td></tr><tr><td>Tailpipe NOx avoided ${M.YL()}</td><td class="num">${C.fmt(m.nox, 0)} t</td></tr>
         <tr><td>Tailpipe NOx avoided 2030 (scenario)</td><td class="num">${C.fmt(M.pollutant(V, P, s, 2030, 'all', 'nox'), 0)} t</td></tr>
       </tbody></table>
       <h3>Policy</h3><p>${pol ? `<b>${C.esc(pol.name)}</b>, effective ${pol.date}. Buyer incentives: ${['2w', '3w', '4w', 'bus'].map((g) => `${{ '2w': '2W', '3w': '3W', '4w': 'car', bus: 'bus' }[g]} ${incText(pol.inc?.[g])}`).join('; ')}. Road tax waiver: ${pol.rt ? pol.rt + '%' : 'not listed'}.` : 'No state EV policy listed.'}</p></div>

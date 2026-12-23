@@ -1,0 +1,1441 @@
+year,state,segment,ev_registrations,all_registrations
+2019,Andaman And Nicobar Islands,2w,0,6656
+2019,Andaman And Nicobar Islands,3w,0,92
+2019,Andaman And Nicobar Islands,4w,2,2187
+2019,Andaman And Nicobar Islands,bus,0,9
+2019,Andaman And Nicobar Islands,goods,0,154
+2019,Andhra Pradesh,2w,1375,913451
+2019,Andhra Pradesh,3w,174,62469
+2019,Andhra Pradesh,4w,273,132656
+2019,Andhra Pradesh,bus,0,2840
+2019,Andhra Pradesh,goods,0,30703
+2019,Arunachal Pradesh,2w,1,21654
+2019,Arunachal Pradesh,3w,0,1006
+2019,Arunachal Pradesh,4w,0,8512
+2019,Arunachal Pradesh,bus,0,1092
+2019,Arunachal Pradesh,goods,0,2300
+2019,Assam,2w,98,377227
+2019,Assam,3w,10752,27327
+2019,Assam,4w,1,74223
+2019,Assam,bus,15,991
+2019,Assam,goods,0,35280
+2019,Bihar,2w,714,1058290
+2019,Bihar,3w,11653,67322
+2019,Bihar,4w,11,69576
+2019,Bihar,bus,0,2333
+2019,Bihar,goods,2,69826
+2019,Chandigarh,2w,21,25801
+2019,Chandigarh,3w,479,701
+2019,Chandigarh,4w,8,18577
+2019,Chandigarh,bus,0,199
+2019,Chandigarh,goods,0,845
+2019,Chhattisgarh,2w,913,549266
+2019,Chhattisgarh,3w,1824,7473
+2019,Chhattisgarh,4w,7,85266
+2019,Chhattisgarh,bus,0,622
+2019,Chhattisgarh,goods,0,22713
+2019,Delhi,2w,1060,429565
+2019,Delhi,3w,21707,30433
+2019,Delhi,4w,452,154224
+2019,Delhi,bus,1,864
+2019,Delhi,goods,1,19109
+2019,Goa,2w,31,48999
+2019,Goa,3w,7,86
+2019,Goa,4w,4,23003
+2019,Goa,bus,0,101
+2019,Goa,goods,0,1748
+2019,Gujarat,2w,504,1163281
+2019,Gujarat,3w,356,76744
+2019,Gujarat,4w,28,316834
+2019,Gujarat,bus,49,3820
+2019,Gujarat,goods,0,61159
+2019,Haryana,2w,1163,561453
+2019,Haryana,3w,3902,26464
+2019,Haryana,4w,23,215884
+2019,Haryana,bus,2,2639
+2019,Haryana,goods,16,35357
+2019,Himachal Pradesh,2w,1,70316
+2019,Himachal Pradesh,3w,0,302
+2019,Himachal Pradesh,4w,4,56432
+2019,Himachal Pradesh,bus,49,441
+2019,Himachal Pradesh,goods,0,10087
+2019,Jammu And Kashmir,2w,36,74222
+2019,Jammu And Kashmir,3w,0,3473
+2019,Jammu And Kashmir,4w,0,57788
+2019,Jammu And Kashmir,bus,39,614
+2019,Jammu And Kashmir,goods,0,8710
+2019,Jharkhand,2w,235,455377
+2019,Jharkhand,3w,1645,19499
+2019,Jharkhand,4w,46,56747
+2019,Jharkhand,bus,0,772
+2019,Jharkhand,goods,6,26956
+2019,Karnataka,2w,5570,1197728
+2019,Karnataka,3w,178,49547
+2019,Karnataka,4w,389,263629
+2019,Karnataka,bus,0,3093
+2019,Karnataka,goods,15,59248
+2019,Kerala,2w,264,635227
+2019,Kerala,3w,142,31264
+2019,Kerala,4w,94,221106
+2019,Kerala,bus,5,1568
+2019,Kerala,goods,0,25702
+2019,Ladakh,2w,0,280
+2019,Ladakh,3w,0,0
+2019,Ladakh,4w,0,1567
+2019,Ladakh,bus,1,36
+2019,Ladakh,goods,0,241
+2019,Lakshadweep,2w,0,493
+2019,Lakshadweep,3w,0,33
+2019,Lakshadweep,4w,0,40
+2019,Lakshadweep,bus,0,0
+2019,Lakshadweep,goods,0,7
+2019,Madhya Pradesh,2w,1275,1233787
+2019,Madhya Pradesh,3w,2000,28247
+2019,Madhya Pradesh,4w,23,229629
+2019,Madhya Pradesh,bus,40,2446
+2019,Madhya Pradesh,goods,0,36357
+2019,Maharashtra,2w,5727,1691610
+2019,Maharashtra,3w,1135,95963
+2019,Maharashtra,4w,272,390791
+2019,Maharashtra,bus,180,4664
+2019,Maharashtra,goods,11,112737
+2019,Manipur,2w,47,26019
+2019,Manipur,3w,204,1344
+2019,Manipur,4w,0,8491
+2019,Manipur,bus,0,163
+2019,Manipur,goods,0,1900
+2019,Meghalaya,2w,10,16604
+2019,Meghalaya,3w,3,927
+2019,Meghalaya,4w,0,11692
+2019,Meghalaya,bus,0,54
+2019,Meghalaya,goods,0,3825
+2019,Mizoram,2w,1,22845
+2019,Mizoram,3w,0,276
+2019,Mizoram,4w,0,5191
+2019,Mizoram,bus,0,5
+2019,Mizoram,goods,0,2187
+2019,Nagaland,2w,29,5865
+2019,Nagaland,3w,0,1136
+2019,Nagaland,4w,0,7655
+2019,Nagaland,bus,0,609
+2019,Nagaland,goods,3,12649
+2019,Odisha,2w,835,685903
+2019,Odisha,3w,323,23324
+2019,Odisha,4w,1,63123
+2019,Odisha,bus,0,814
+2019,Odisha,goods,0,50814
+2019,Puducherry,2w,80,49801
+2019,Puducherry,3w,1,180
+2019,Puducherry,4w,0,7656
+2019,Puducherry,bus,0,193
+2019,Puducherry,goods,0,605
+2019,Punjab,2w,500,591134
+2019,Punjab,3w,456,8970
+2019,Punjab,4w,4,139160
+2019,Punjab,bus,0,947
+2019,Punjab,goods,1,20517
+2019,Rajasthan,2w,2006,1148867
+2019,Rajasthan,3w,4609,22165
+2019,Rajasthan,4w,17,245129
+2019,Rajasthan,bus,0,2010
+2019,Rajasthan,goods,2,58746
+2019,Sikkim,2w,0,4013
+2019,Sikkim,3w,0,0
+2019,Sikkim,4w,0,5937
+2019,Sikkim,bus,0,5
+2019,Sikkim,goods,0,340
+2019,Tamil Nadu,2w,3388,1616459
+2019,Tamil Nadu,3w,0,42769
+2019,Tamil Nadu,4w,70,226492
+2019,Tamil Nadu,bus,1,7349
+2019,Tamil Nadu,goods,3,69198
+2019,Telangana,2w,596,821232
+2019,Telangana,3w,144,47025
+2019,Telangana,4w,252,191214
+2019,Telangana,bus,34,1851
+2019,Telangana,goods,2,36214
+2019,Tripura,2w,20,45370
+2019,Tripura,3w,1435,3042
+2019,Tripura,4w,4,5233
+2019,Tripura,bus,0,70
+2019,Tripura,goods,0,2650
+2019,Dadra & Nagar Haveli & Daman & Diu,2w,7,11503
+2019,Dadra & Nagar Haveli & Daman & Diu,3w,12,145
+2019,Dadra & Nagar Haveli & Daman & Diu,4w,0,4267
+2019,Dadra & Nagar Haveli & Daman & Diu,bus,0,129
+2019,Dadra & Nagar Haveli & Daman & Diu,goods,0,2094
+2019,Uttarakhand,2w,492,183350
+2019,Uttarakhand,3w,5322,7606
+2019,Uttarakhand,4w,2,46390
+2019,Uttarakhand,bus,1,577
+2019,Uttarakhand,goods,0,7803
+2019,Uttar Pradesh,2w,3712,2737345
+2019,Uttar Pradesh,3w,52119,102647
+2019,Uttar Pradesh,4w,31,431867
+2019,Uttar Pradesh,bus,40,6380
+2019,Uttar Pradesh,goods,7,76185
+2019,West Bengal,2w,262,987370
+2019,West Bengal,3w,13182,29925
+2019,West Bengal,4w,12,100484
+2019,West Bengal,bus,78,1580
+2019,West Bengal,goods,0,55452
+2020,Andaman And Nicobar Islands,2w,1,4538
+2020,Andaman And Nicobar Islands,3w,0,118
+2020,Andaman And Nicobar Islands,4w,35,1360
+2020,Andaman And Nicobar Islands,bus,0,7
+2020,Andaman And Nicobar Islands,goods,0,178
+2020,Andhra Pradesh,2w,930,826087
+2020,Andhra Pradesh,3w,136,26931
+2020,Andhra Pradesh,4w,61,113914
+2020,Andhra Pradesh,bus,0,1085
+2020,Andhra Pradesh,goods,1,17116
+2020,Arunachal Pradesh,2w,1,12159
+2020,Arunachal Pradesh,3w,0,200
+2020,Arunachal Pradesh,4w,3,6232
+2020,Arunachal Pradesh,bus,0,433
+2020,Arunachal Pradesh,goods,0,1763
+2020,Assam,2w,40,291529
+2020,Assam,3w,8310,16899
+2020,Assam,4w,7,66477
+2020,Assam,bus,0,383
+2020,Assam,goods,0,30516
+2020,Bihar,2w,384,846628
+2020,Bihar,3w,12041,51032
+2020,Bihar,4w,22,67845
+2020,Bihar,bus,0,1078
+2020,Bihar,goods,0,68562
+2020,Chandigarh,2w,12,14982
+2020,Chandigarh,3w,322,561
+2020,Chandigarh,4w,35,14492
+2020,Chandigarh,bus,0,63
+2020,Chandigarh,goods,0,540
+2020,Chhattisgarh,2w,608,388112
+2020,Chhattisgarh,3w,872,3158
+2020,Chhattisgarh,4w,9,75816
+2020,Chhattisgarh,bus,0,301
+2020,Chhattisgarh,goods,0,12124
+2020,Delhi,2w,1164,278058
+2020,Delhi,3w,10328,13534
+2020,Delhi,4w,879,117962
+2020,Delhi,bus,0,810
+2020,Delhi,goods,0,11478
+2020,Goa,2w,55,29434
+2020,Goa,3w,2,63
+2020,Goa,4w,25,11417
+2020,Goa,bus,0,51
+2020,Goa,goods,0,1370
+2020,Gujarat,2w,530,773986
+2020,Gujarat,3w,338,28652
+2020,Gujarat,4w,230,275595
+2020,Gujarat,bus,8,1068
+2020,Gujarat,goods,0,38858
+2020,Haryana,2w,274,385866
+2020,Haryana,3w,2608,12075
+2020,Haryana,4w,96,180024
+2020,Haryana,bus,2,1841
+2020,Haryana,goods,1,20809
+2020,Himachal Pradesh,2w,22,68721
+2020,Himachal Pradesh,3w,155,408
+2020,Himachal Pradesh,4w,3,56068
+2020,Himachal Pradesh,bus,0,250
+2020,Himachal Pradesh,goods,0,6716
+2020,Jammu And Kashmir,2w,74,109581
+2020,Jammu And Kashmir,3w,0,3607
+2020,Jammu And Kashmir,4w,0,61464
+2020,Jammu And Kashmir,bus,0,661
+2020,Jammu And Kashmir,goods,0,9050
+2020,Jharkhand,2w,293,391966
+2020,Jharkhand,3w,1184,15771
+2020,Jharkhand,4w,37,50424
+2020,Jharkhand,bus,0,409
+2020,Jharkhand,goods,2,24317
+2020,Karnataka,2w,8683,896663
+2020,Karnataka,3w,304,23549
+2020,Karnataka,4w,692,234088
+2020,Karnataka,bus,1,2509
+2020,Karnataka,goods,2,39743
+2020,Kerala,2w,352,446744
+2020,Kerala,3w,597,14840
+2020,Kerala,4w,432,159760
+2020,Kerala,bus,0,704
+2020,Kerala,goods,0,17860
+2020,Ladakh,2w,0,231
+2020,Ladakh,3w,0,1
+2020,Ladakh,4w,0,1826
+2020,Ladakh,bus,0,15
+2020,Ladakh,goods,0,416
+2020,Lakshadweep,2w,0,289
+2020,Lakshadweep,3w,1,21
+2020,Lakshadweep,4w,6,21
+2020,Lakshadweep,bus,0,0
+2020,Lakshadweep,goods,0,9
+2020,Madhya Pradesh,2w,929,1001002
+2020,Madhya Pradesh,3w,2103,16851
+2020,Madhya Pradesh,4w,29,217410
+2020,Madhya Pradesh,bus,0,1032
+2020,Madhya Pradesh,goods,0,22987
+2020,Maharashtra,2w,5065,1303196
+2020,Maharashtra,3w,1058,35692
+2020,Maharashtra,4w,918,353441
+2020,Maharashtra,bus,73,3266
+2020,Maharashtra,goods,5,69798
+2020,Manipur,2w,7,9816
+2020,Manipur,3w,97,323
+2020,Manipur,4w,0,4919
+2020,Manipur,bus,0,64
+2020,Manipur,goods,0,1181
+2020,Meghalaya,2w,3,10554
+2020,Meghalaya,3w,0,486
+2020,Meghalaya,4w,0,9523
+2020,Meghalaya,bus,0,21
+2020,Meghalaya,goods,0,2617
+2020,Mizoram,2w,1,16573
+2020,Mizoram,3w,0,793
+2020,Mizoram,4w,0,3981
+2020,Mizoram,bus,0,6
+2020,Mizoram,goods,0,1727
+2020,Nagaland,2w,11,4700
+2020,Nagaland,3w,0,336
+2020,Nagaland,4w,0,5994
+2020,Nagaland,bus,0,225
+2020,Nagaland,goods,1,5130
+2020,Odisha,2w,610,494601
+2020,Odisha,3w,273,11541
+2020,Odisha,4w,20,55441
+2020,Odisha,bus,0,438
+2020,Odisha,goods,0,36752
+2020,Puducherry,2w,85,35891
+2020,Puducherry,3w,3,116
+2020,Puducherry,4w,1,5616
+2020,Puducherry,bus,0,70
+2020,Puducherry,goods,0,393
+2020,Punjab,2w,128,381909
+2020,Punjab,3w,692,5281
+2020,Punjab,4w,11,112718
+2020,Punjab,bus,0,700
+2020,Punjab,goods,1,12352
+2020,Rajasthan,2w,1968,828154
+2020,Rajasthan,3w,3521,15340
+2020,Rajasthan,4w,127,222382
+2020,Rajasthan,bus,0,1859
+2020,Rajasthan,goods,0,36965
+2020,Sikkim,2w,0,3260
+2020,Sikkim,3w,0,0
+2020,Sikkim,4w,0,3570
+2020,Sikkim,bus,0,19
+2020,Sikkim,goods,0,281
+2020,Tamil Nadu,2w,5411,1236832
+2020,Tamil Nadu,3w,2,18914
+2020,Tamil Nadu,4w,284,180735
+2020,Tamil Nadu,bus,0,3550
+2020,Tamil Nadu,goods,0,44049
+2020,Telangana,2w,1015,726099
+2020,Telangana,3w,80,22635
+2020,Telangana,4w,223,201999
+2020,Telangana,bus,2,1436
+2020,Telangana,goods,0,23171
+2020,Tripura,2w,7,37123
+2020,Tripura,3w,3414,6951
+2020,Tripura,4w,0,4793
+2020,Tripura,bus,0,21
+2020,Tripura,goods,0,2214
+2020,Dadra & Nagar Haveli & Daman & Diu,2w,10,8794
+2020,Dadra & Nagar Haveli & Daman & Diu,3w,7,38
+2020,Dadra & Nagar Haveli & Daman & Diu,4w,3,3150
+2020,Dadra & Nagar Haveli & Daman & Diu,bus,4,82
+2020,Dadra & Nagar Haveli & Daman & Diu,goods,0,1020
+2020,Uttarakhand,2w,178,135745
+2020,Uttarakhand,3w,2202,3457
+2020,Uttarakhand,4w,15,40297
+2020,Uttarakhand,bus,0,480
+2020,Uttarakhand,goods,0,5184
+2020,Uttar Pradesh,2w,1196,2127958
+2020,Uttar Pradesh,3w,29960,59496
+2020,Uttar Pradesh,4w,135,381654
+2020,Uttar Pradesh,bus,0,3302
+2020,Uttar Pradesh,goods,5,47806
+2020,West Bengal,2w,97,903692
+2020,West Bengal,3w,9883,19590
+2020,West Bengal,4w,101,93039
+2020,West Bengal,bus,0,967
+2020,West Bengal,goods,0,36563
+2021,Andaman And Nicobar Islands,2w,0,4028
+2021,Andaman And Nicobar Islands,3w,30,153
+2021,Andaman And Nicobar Islands,4w,22,1228
+2021,Andaman And Nicobar Islands,bus,40,40
+2021,Andaman And Nicobar Islands,goods,0,242
+2021,Andhra Pradesh,2w,7899,748066
+2021,Andhra Pradesh,3w,459,22371
+2021,Andhra Pradesh,4w,395,150586
+2021,Andhra Pradesh,bus,0,297
+2021,Andhra Pradesh,goods,1,24329
+2021,Arunachal Pradesh,2w,2,12790
+2021,Arunachal Pradesh,3w,0,126
+2021,Arunachal Pradesh,4w,0,8099
+2021,Arunachal Pradesh,bus,0,166
+2021,Arunachal Pradesh,goods,0,1967
+2021,Assam,2w,377,336196
+2021,Assam,3w,15248,21178
+2021,Assam,4w,8,72041
+2021,Assam,bus,0,330
+2021,Assam,goods,0,26064
+2021,Bihar,2w,2789,834295
+2021,Bihar,3w,20207,45270
+2021,Bihar,4w,60,78294
+2021,Bihar,bus,26,1003
+2021,Bihar,goods,1,48628
+2021,Chandigarh,2w,197,16414
+2021,Chandigarh,3w,386,601
+2021,Chandigarh,4w,107,20395
+2021,Chandigarh,bus,40,51
+2021,Chandigarh,goods,0,1098
+2021,Chhattisgarh,2w,2632,353383
+2021,Chhattisgarh,3w,1514,2848
+2021,Chhattisgarh,4w,70,82074
+2021,Chhattisgarh,bus,0,101
+2021,Chhattisgarh,goods,0,14666
+2021,Delhi,2w,7556,275436
+2021,Delhi,3w,16248,22842
+2021,Delhi,4w,1942,140450
+2021,Delhi,bus,31,305
+2021,Delhi,goods,19,18808
+2021,Goa,2w,850,34606
+2021,Goa,3w,14,53
+2021,Goa,4w,191,14184
+2021,Goa,bus,35,59
+2021,Goa,goods,10,1879
+2021,Gujarat,2w,7883,837876
+2021,Gujarat,3w,753,23597
+2021,Gujarat,4w,859,332751
+2021,Gujarat,bus,217,1830
+2021,Gujarat,goods,0,52490
+2021,Haryana,2w,3793,363956
+2021,Haryana,3w,4806,11168
+2021,Haryana,4w,65,215420
+2021,Haryana,bus,0,717
+2021,Haryana,goods,1,35387
+2021,Himachal Pradesh,2w,304,59975
+2021,Himachal Pradesh,3w,11,177
+2021,Himachal Pradesh,4w,12,45884
+2021,Himachal Pradesh,bus,0,100
+2021,Himachal Pradesh,goods,0,8289
+2021,Jammu And Kashmir,2w,1131,81084
+2021,Jammu And Kashmir,3w,11,3874
+2021,Jammu And Kashmir,4w,5,59442
+2021,Jammu And Kashmir,bus,0,333
+2021,Jammu And Kashmir,goods,0,11975
+2021,Jharkhand,2w,1672,380602
+2021,Jharkhand,3w,2019,9987
+2021,Jharkhand,4w,47,57018
+2021,Jharkhand,bus,0,228
+2021,Jharkhand,goods,2,22451
+2021,Karnataka,2w,29616,825919
+2021,Karnataka,3w,2129,17950
+2021,Karnataka,4w,1469,278972
+2021,Karnataka,bus,28,695
+2021,Karnataka,goods,31,46284
+2021,Kerala,2w,5881,515199
+2021,Kerala,3w,1186,13094
+2021,Kerala,4w,1671,213132
+2021,Kerala,bus,0,95
+2021,Kerala,goods,0,22822
+2021,Ladakh,2w,6,239
+2021,Ladakh,3w,0,0
+2021,Ladakh,4w,0,3085
+2021,Ladakh,bus,0,6
+2021,Ladakh,goods,0,441
+2021,Lakshadweep,2w,0,332
+2021,Lakshadweep,3w,0,20
+2021,Lakshadweep,4w,0,12
+2021,Lakshadweep,bus,0,0
+2021,Lakshadweep,goods,0,6
+2021,Madhya Pradesh,2w,5104,879918
+2021,Madhya Pradesh,3w,4330,12213
+2021,Madhya Pradesh,4w,198,233070
+2021,Madhya Pradesh,bus,0,480
+2021,Madhya Pradesh,goods,0,20900
+2021,Maharashtra,2w,23668,1333356
+2021,Maharashtra,3w,1946,29828
+2021,Maharashtra,4w,3732,461517
+2021,Maharashtra,bus,552,1233
+2021,Maharashtra,goods,3,86370
+2021,Manipur,2w,20,24302
+2021,Manipur,3w,94,547
+2021,Manipur,4w,0,9382
+2021,Manipur,bus,0,13
+2021,Manipur,goods,0,1757
+2021,Meghalaya,2w,0,12866
+2021,Meghalaya,3w,2,374
+2021,Meghalaya,4w,3,9634
+2021,Meghalaya,bus,0,9
+2021,Meghalaya,goods,0,2714
+2021,Mizoram,2w,1,18485
+2021,Mizoram,3w,0,394
+2021,Mizoram,4w,0,3621
+2021,Mizoram,bus,0,3
+2021,Mizoram,goods,0,2320
+2021,Nagaland,2w,2,5830
+2021,Nagaland,3w,0,269
+2021,Nagaland,4w,0,8001
+2021,Nagaland,bus,0,71
+2021,Nagaland,goods,0,7237
+2021,Odisha,2w,4945,425786
+2021,Odisha,3w,623,7366
+2021,Odisha,4w,59,71380
+2021,Odisha,bus,0,473
+2021,Odisha,goods,0,28036
+2021,Puducherry,2w,393,36792
+2021,Puducherry,3w,3,111
+2021,Puducherry,4w,10,7788
+2021,Puducherry,bus,0,11
+2021,Puducherry,goods,0,370
+2021,Punjab,2w,3272,358354
+2021,Punjab,3w,1335,3621
+2021,Punjab,4w,42,137672
+2021,Punjab,bus,0,124
+2021,Punjab,goods,1,14923
+2021,Rajasthan,2w,13961,756809
+2021,Rajasthan,3w,8932,16583
+2021,Rajasthan,4w,579,243662
+2021,Rajasthan,bus,0,553
+2021,Rajasthan,goods,12,41024
+2021,Sikkim,2w,0,5052
+2021,Sikkim,3w,0,0
+2021,Sikkim,4w,0,4291
+2021,Sikkim,bus,0,21
+2021,Sikkim,goods,0,556
+2021,Tamil Nadu,2w,23937,1207853
+2021,Tamil Nadu,3w,4286,15084
+2021,Tamil Nadu,4w,945,229883
+2021,Tamil Nadu,bus,0,897
+2021,Tamil Nadu,goods,884,52561
+2021,Telangana,2w,7870,596932
+2021,Telangana,3w,806,15732
+2021,Telangana,4w,961,229845
+2021,Telangana,bus,0,187
+2021,Telangana,goods,2,25743
+2021,Tripura,2w,3,33959
+2021,Tripura,3w,2425,5825
+2021,Tripura,4w,5,4482
+2021,Tripura,bus,0,3
+2021,Tripura,goods,1,2021
+2021,Dadra & Nagar Haveli & Daman & Diu,2w,20,9833
+2021,Dadra & Nagar Haveli & Daman & Diu,3w,0,46
+2021,Dadra & Nagar Haveli & Daman & Diu,4w,3,3847
+2021,Dadra & Nagar Haveli & Daman & Diu,bus,5,30
+2021,Dadra & Nagar Haveli & Daman & Diu,goods,0,2557
+2021,Uttarakhand,2w,1210,137741
+2021,Uttarakhand,3w,3981,5023
+2021,Uttarakhand,4w,120,47195
+2021,Uttarakhand,bus,10,78
+2021,Uttarakhand,goods,0,5751
+2021,Uttar Pradesh,2w,6290,2201038
+2021,Uttar Pradesh,3w,60128,92404
+2021,Uttar Pradesh,4w,82,439718
+2021,Uttar Pradesh,bus,190,1032
+2021,Uttar Pradesh,goods,23,53508
+2021,West Bengal,2w,915,796508
+2021,West Bengal,3w,5161,12798
+2021,West Bengal,4w,332,110020
+2021,West Bengal,bus,1,298
+2021,West Bengal,goods,0,33508
+2022,Andaman And Nicobar Islands,2w,16,4770
+2022,Andaman And Nicobar Islands,3w,0,240
+2022,Andaman And Nicobar Islands,4w,7,1634
+2022,Andaman And Nicobar Islands,bus,0,1
+2022,Andaman And Nicobar Islands,goods,0,401
+2022,Andhra Pradesh,2w,27584,653704
+2022,Andhra Pradesh,3w,884,27984
+2022,Andhra Pradesh,4w,785,133232
+2022,Andhra Pradesh,bus,27,1510
+2022,Andhra Pradesh,goods,2,30159
+2022,Arunachal Pradesh,2w,1,13006
+2022,Arunachal Pradesh,3w,0,144
+2022,Arunachal Pradesh,4w,1,10400
+2022,Arunachal Pradesh,bus,0,320
+2022,Arunachal Pradesh,goods,0,2458
+2022,Assam,2w,1900,349568
+2022,Assam,3w,38710,46233
+2022,Assam,4w,83,84757
+2022,Assam,bus,0,579
+2022,Assam,goods,7,33218
+2022,Bihar,2w,9941,913495
+2022,Bihar,3w,45667,72226
+2022,Bihar,4w,134,93309
+2022,Bihar,bus,1,1066
+2022,Bihar,goods,13,48068
+2022,Chandigarh,2w,855,22004
+2022,Chandigarh,3w,1550,1766
+2022,Chandigarh,4w,276,25967
+2022,Chandigarh,bus,40,109
+2022,Chandigarh,goods,0,933
+2022,Chhattisgarh,2w,16393,379378
+2022,Chhattisgarh,3w,5601,6840
+2022,Chhattisgarh,4w,366,87475
+2022,Chhattisgarh,bus,0,350
+2022,Chhattisgarh,goods,1,24371
+2022,Delhi,2w,34569,369674
+2022,Delhi,3w,21624,29389
+2022,Delhi,4w,5625,181769
+2022,Delhi,bus,406,1044
+2022,Delhi,goods,6,25621
+2022,Goa,2w,4994,48763
+2022,Goa,3w,38,96
+2022,Goa,4w,624,19490
+2022,Goa,bus,17,66
+2022,Goa,goods,15,2293
+2022,Gujarat,2w,64580,1071529
+2022,Gujarat,3w,1367,44913
+2022,Gujarat,4w,2831,375864
+2022,Gujarat,bus,183,2437
+2022,Gujarat,goods,2,65475
+2022,Haryana,2w,11714,401924
+2022,Haryana,3w,13315,25264
+2022,Haryana,4w,796,257695
+2022,Haryana,bus,0,2203
+2022,Haryana,goods,9,48495
+2022,Himachal Pradesh,2w,945,62755
+2022,Himachal Pradesh,3w,20,320
+2022,Himachal Pradesh,4w,50,45655
+2022,Himachal Pradesh,bus,0,410
+2022,Himachal Pradesh,goods,1,9677
+2022,Jammu And Kashmir,2w,2132,83924
+2022,Jammu And Kashmir,3w,2507,6492
+2022,Jammu And Kashmir,4w,50,58967
+2022,Jammu And Kashmir,bus,1,467
+2022,Jammu And Kashmir,goods,0,11241
+2022,Jharkhand,2w,6729,396427
+2022,Jharkhand,3w,6794,15450
+2022,Jharkhand,4w,159,54596
+2022,Jharkhand,bus,0,473
+2022,Jharkhand,goods,0,24046
+2022,Karnataka,2w,86898,1072977
+2022,Karnataka,3w,4216,30749
+2022,Karnataka,4w,4267,349383
+2022,Karnataka,bus,364,3300
+2022,Karnataka,goods,6,66323
+2022,Kerala,2w,33462,531885
+2022,Kerala,3w,2285,19291
+2022,Kerala,4w,3859,205629
+2022,Kerala,bus,40,851
+2022,Kerala,goods,0,24268
+2022,Ladakh,2w,20,2087
+2022,Ladakh,3w,0,1
+2022,Ladakh,4w,10,3121
+2022,Ladakh,bus,10,32
+2022,Ladakh,goods,0,739
+2022,Lakshadweep,2w,0,154
+2022,Lakshadweep,3w,1,14
+2022,Lakshadweep,4w,0,15
+2022,Lakshadweep,bus,0,0
+2022,Lakshadweep,goods,0,13
+2022,Madhya Pradesh,2w,22432,1039475
+2022,Madhya Pradesh,3w,11459,23585
+2022,Madhya Pradesh,4w,538,268728
+2022,Madhya Pradesh,bus,20,1239
+2022,Madhya Pradesh,goods,0,28872
+2022,Maharashtra,2w,117546,1642756
+2022,Maharashtra,3w,6441,46774
+2022,Maharashtra,4w,11622,552553
+2022,Maharashtra,bus,337,2754
+2022,Maharashtra,goods,20,117689
+2022,Manipur,2w,125,41518
+2022,Manipur,3w,215,910
+2022,Manipur,4w,1,10901
+2022,Manipur,bus,0,27
+2022,Manipur,goods,0,2004
+2022,Meghalaya,2w,22,17518
+2022,Meghalaya,3w,11,470
+2022,Meghalaya,4w,10,13083
+2022,Meghalaya,bus,0,37
+2022,Meghalaya,goods,0,4191
+2022,Mizoram,2w,36,19775
+2022,Mizoram,3w,0,474
+2022,Mizoram,4w,0,4408
+2022,Mizoram,bus,0,1
+2022,Mizoram,goods,0,2171
+2022,Nagaland,2w,3,5852
+2022,Nagaland,3w,0,461
+2022,Nagaland,4w,0,8477
+2022,Nagaland,bus,0,252
+2022,Nagaland,goods,0,10584
+2022,Odisha,2w,25726,505641
+2022,Odisha,3w,2252,10883
+2022,Odisha,4w,437,82913
+2022,Odisha,bus,30,1004
+2022,Odisha,goods,1,30241
+2022,Puducherry,2w,1411,40648
+2022,Puducherry,3w,26,117
+2022,Puducherry,4w,44,9032
+2022,Puducherry,bus,0,40
+2022,Puducherry,goods,2,448
+2022,Punjab,2w,7610,380135
+2022,Punjab,3w,6383,9596
+2022,Punjab,4w,48,145242
+2022,Punjab,bus,0,1099
+2022,Punjab,goods,16,17419
+2022,Rajasthan,2w,54138,895770
+2022,Rajasthan,3w,22614,35434
+2022,Rajasthan,4w,1567,281905
+2022,Rajasthan,bus,5,1038
+2022,Rajasthan,goods,0,66836
+2022,Sikkim,2w,0,4900
+2022,Sikkim,3w,0,0
+2022,Sikkim,4w,0,4828
+2022,Sikkim,bus,0,31
+2022,Sikkim,goods,0,721
+2022,Tamil Nadu,2w,61616,1332762
+2022,Tamil Nadu,3w,2751,22305
+2022,Tamil Nadu,4w,2486,265902
+2022,Tamil Nadu,bus,0,2413
+2022,Tamil Nadu,goods,184,68185
+2022,Telangana,2w,30234,606763
+2022,Telangana,3w,1574,23083
+2022,Telangana,4w,2729,241537
+2022,Telangana,bus,0,1703
+2022,Telangana,goods,0,33529
+2022,Tripura,2w,196,36961
+2022,Tripura,3w,3975,8028
+2022,Tripura,4w,0,5052
+2022,Tripura,bus,0,32
+2022,Tripura,goods,7,2597
+2022,Dadra & Nagar Haveli & Daman & Diu,2w,88,9805
+2022,Dadra & Nagar Haveli & Daman & Diu,3w,21,89
+2022,Dadra & Nagar Haveli & Daman & Diu,4w,16,4680
+2022,Dadra & Nagar Haveli & Daman & Diu,bus,15,101
+2022,Dadra & Nagar Haveli & Daman & Diu,goods,2,4009
+2022,Uttarakhand,2w,5700,160313
+2022,Uttarakhand,3w,9455,10683
+2022,Uttarakhand,4w,382,52490
+2022,Uttarakhand,bus,24,306
+2022,Uttarakhand,goods,0,6690
+2022,Uttar Pradesh,2w,23609,2266188
+2022,Uttar Pradesh,3w,138585,180342
+2022,Uttar Pradesh,4w,216,482377
+2022,Uttar Pradesh,bus,468,3248
+2022,Uttar Pradesh,goods,31,73879
+2022,West Bengal,2w,8413,806807
+2022,West Bengal,3w,1775,6426
+2022,West Bengal,4w,945,116896
+2022,West Bengal,bus,10,689
+2022,West Bengal,goods,2,39957
+2023,Andaman And Nicobar Islands,2w,12,4951
+2023,Andaman And Nicobar Islands,3w,0,715
+2023,Andaman And Nicobar Islands,4w,14,2006
+2023,Andaman And Nicobar Islands,bus,0,20
+2023,Andaman And Nicobar Islands,goods,0,366
+2023,Andhra Pradesh,2w,28547,671982
+2023,Andhra Pradesh,3w,2520,48302
+2023,Andhra Pradesh,4w,1654,129234
+2023,Andhra Pradesh,bus,100,2447
+2023,Andhra Pradesh,goods,44,35630
+2023,Arunachal Pradesh,2w,3,13957
+2023,Arunachal Pradesh,3w,0,151
+2023,Arunachal Pradesh,4w,15,12891
+2023,Arunachal Pradesh,bus,0,545
+2023,Arunachal Pradesh,goods,0,2811
+2023,Assam,2w,2452,450835
+2023,Assam,3w,57897,70350
+2023,Assam,4w,270,94451
+2023,Assam,bus,158,851
+2023,Assam,goods,15,34546
+2023,Bihar,2w,12410,1034553
+2023,Bihar,3w,75201,108113
+2023,Bihar,4w,604,98045
+2023,Bihar,bus,0,1522
+2023,Bihar,goods,14,44555
+2023,Chandigarh,2w,2135,21765
+2023,Chandigarh,3w,3191,3325
+2023,Chandigarh,4w,1034,26993
+2023,Chandigarh,bus,0,161
+2023,Chandigarh,goods,26,880
+2023,Chhattisgarh,2w,25321,422597
+2023,Chhattisgarh,3w,11359,12758
+2023,Chhattisgarh,4w,1537,95231
+2023,Chhattisgarh,bus,0,679
+2023,Chhattisgarh,goods,27,29924
+2023,Delhi,2w,37561,402513
+2023,Delhi,3w,26369,33603
+2023,Delhi,4w,8322,200085
+2023,Delhi,bus,1121,1479
+2023,Delhi,goods,326,19797
+2023,Goa,2w,8406,52996
+2023,Goa,3w,45,149
+2023,Goa,4w,969,25059
+2023,Goa,bus,45,217
+2023,Goa,goods,23,2671
+2023,Gujarat,2w,78505,1209675
+2023,Gujarat,3w,3037,76559
+2023,Gujarat,4w,6578,444066
+2023,Gujarat,bus,106,3227
+2023,Gujarat,goods,357,77635
+2023,Haryana,2w,7451,434361
+2023,Haryana,3w,20325,38618
+2023,Haryana,4w,2716,303841
+2023,Haryana,bus,0,4378
+2023,Haryana,goods,122,50106
+2023,Himachal Pradesh,2w,891,66129
+2023,Himachal Pradesh,3w,41,420
+2023,Himachal Pradesh,4w,169,50458
+2023,Himachal Pradesh,bus,35,564
+2023,Himachal Pradesh,goods,10,9791
+2023,Jammu And Kashmir,2w,1834,84790
+2023,Jammu And Kashmir,3w,7601,11419
+2023,Jammu And Kashmir,4w,168,61593
+2023,Jammu And Kashmir,bus,150,677
+2023,Jammu And Kashmir,goods,0,9624
+2023,Jharkhand,2w,7411,434395
+2023,Jharkhand,3w,13226,22853
+2023,Jharkhand,4w,468,58054
+2023,Jharkhand,bus,2,695
+2023,Jharkhand,goods,17,28015
+2023,Karnataka,2w,134927,1224995
+2023,Karnataka,3w,5340,59119
+2023,Karnataka,4w,11950,375717
+2023,Karnataka,bus,271,4749
+2023,Karnataka,goods,219,71393
+2023,Kerala,2w,61799,491498
+2023,Kerala,3w,4070,32719
+2023,Kerala,4w,9824,207560
+2023,Kerala,bus,70,1848
+2023,Kerala,goods,55,23592
+2023,Ladakh,2w,18,770
+2023,Ladakh,3w,1,1
+2023,Ladakh,4w,0,3372
+2023,Ladakh,bus,9,50
+2023,Ladakh,goods,0,828
+2023,Lakshadweep,2w,3,115
+2023,Lakshadweep,3w,0,8
+2023,Lakshadweep,4w,0,30
+2023,Lakshadweep,bus,0,0
+2023,Lakshadweep,goods,0,2
+2023,Madhya Pradesh,2w,36829,1118334
+2023,Madhya Pradesh,3w,29081,49805
+2023,Madhya Pradesh,4w,1746,290405
+2023,Madhya Pradesh,bus,18,1843
+2023,Madhya Pradesh,goods,52,31778
+2023,Maharashtra,2w,168025,1777944
+2023,Maharashtra,3w,11520,77397
+2023,Maharashtra,4w,13706,570091
+2023,Maharashtra,bus,461,5717
+2023,Maharashtra,goods,419,119229
+2023,Manipur,2w,89,19673
+2023,Manipur,3w,280,675
+2023,Manipur,4w,30,5395
+2023,Manipur,bus,0,13
+2023,Manipur,goods,0,952
+2023,Meghalaya,2w,74,21224
+2023,Meghalaya,3w,19,755
+2023,Meghalaya,4w,20,14192
+2023,Meghalaya,bus,0,80
+2023,Meghalaya,goods,2,3663
+2023,Mizoram,2w,168,20970
+2023,Mizoram,3w,0,503
+2023,Mizoram,4w,0,5131
+2023,Mizoram,bus,0,2
+2023,Mizoram,goods,0,1935
+2023,Nagaland,2w,3,6580
+2023,Nagaland,3w,0,757
+2023,Nagaland,4w,3,8681
+2023,Nagaland,bus,0,458
+2023,Nagaland,goods,0,10518
+2023,Odisha,2w,38351,585342
+2023,Odisha,3w,4767,19086
+2023,Odisha,4w,1330,94395
+2023,Odisha,bus,21,1494
+2023,Odisha,goods,75,35366
+2023,Puducherry,2w,2450,43414
+2023,Puducherry,3w,92,199
+2023,Puducherry,4w,91,10983
+2023,Puducherry,bus,0,144
+2023,Puducherry,goods,4,428
+2023,Punjab,2w,8764,427838
+2023,Punjab,3w,16107,20507
+2023,Punjab,4w,808,168738
+2023,Punjab,bus,0,560
+2023,Punjab,goods,85,19289
+2023,Rajasthan,2w,59470,1055962
+2023,Rajasthan,3w,29674,49520
+2023,Rajasthan,4w,4563,320608
+2023,Rajasthan,bus,6,1881
+2023,Rajasthan,goods,94,79315
+2023,Sikkim,2w,0,5402
+2023,Sikkim,3w,0,0
+2023,Sikkim,4w,0,5169
+2023,Sikkim,bus,0,10
+2023,Sikkim,goods,0,391
+2023,Tamil Nadu,2w,78427,1399770
+2023,Tamil Nadu,3w,5413,44791
+2023,Tamil Nadu,4w,5991,296139
+2023,Tamil Nadu,bus,50,3880
+2023,Tamil Nadu,goods,377,70965
+2023,Telangana,2w,41363,634856
+2023,Telangana,3w,2078,40736
+2023,Telangana,4w,6732,241557
+2023,Telangana,bus,61,3282
+2023,Telangana,goods,96,30827
+2023,Tripura,2w,256,39212
+2023,Tripura,3w,6025,9743
+2023,Tripura,4w,30,5411
+2023,Tripura,bus,0,35
+2023,Tripura,goods,1,2068
+2023,Dadra & Nagar Haveli & Daman & Diu,2w,100,10558
+2023,Dadra & Nagar Haveli & Daman & Diu,3w,17,96
+2023,Dadra & Nagar Haveli & Daman & Diu,4w,42,6246
+2023,Dadra & Nagar Haveli & Daman & Diu,bus,0,482
+2023,Dadra & Nagar Haveli & Daman & Diu,goods,1,4747
+2023,Uttarakhand,2w,5689,174186
+2023,Uttarakhand,3w,10613,13257
+2023,Uttarakhand,4w,499,60529
+2023,Uttarakhand,bus,0,651
+2023,Uttarakhand,goods,1,7618
+2023,Uttar Pradesh,2w,40638,2510906
+2023,Uttar Pradesh,3w,232613,286153
+2023,Uttar Pradesh,4w,4922,550726
+2023,Uttar Pradesh,bus,50,6250
+2023,Uttar Pradesh,goods,101,81351
+2023,West Bengal,2w,11417,832855
+2023,West Bengal,3w,7274,12950
+2023,West Bengal,4w,2584,122490
+2023,West Bengal,bus,15,1342
+2023,West Bengal,goods,139,30620
+2024,Andaman And Nicobar Islands,2w,46,5707
+2024,Andaman And Nicobar Islands,3w,0,141
+2024,Andaman And Nicobar Islands,4w,16,2265
+2024,Andaman And Nicobar Islands,bus,0,35
+2024,Andaman And Nicobar Islands,goods,2,295
+2024,Andhra Pradesh,2w,48758,718697
+2024,Andhra Pradesh,3w,3577,39655
+2024,Andhra Pradesh,4w,4073,114787
+2024,Andhra Pradesh,bus,11,3968
+2024,Andhra Pradesh,goods,70,31175
+2024,Arunachal Pradesh,2w,15,18104
+2024,Arunachal Pradesh,3w,3,154
+2024,Arunachal Pradesh,4w,29,14134
+2024,Arunachal Pradesh,bus,0,1003
+2024,Arunachal Pradesh,goods,0,2921
+2024,Assam,2w,4396,437481
+2024,Assam,3w,63150,74355
+2024,Assam,4w,402,85061
+2024,Assam,bus,70,757
+2024,Assam,goods,117,30386
+2024,Bihar,2w,22145,1125932
+2024,Bihar,3w,89689,120803
+2024,Bihar,4w,940,101931
+2024,Bihar,bus,0,1432
+2024,Bihar,goods,87,43196
+2024,Chandigarh,2w,1775,21601
+2024,Chandigarh,3w,2920,3069
+2024,Chandigarh,4w,1403,20482
+2024,Chandigarh,bus,0,263
+2024,Chandigarh,goods,81,808
+2024,Chhattisgarh,2w,33171,545580
+2024,Chhattisgarh,3w,13724,15317
+2024,Chhattisgarh,4w,1902,118390
+2024,Chhattisgarh,bus,0,1069
+2024,Chhattisgarh,goods,62,28759
+2024,Delhi,2w,31525,449154
+2024,Delhi,3w,40643,46388
+2024,Delhi,4w,6578,196219
+2024,Delhi,bus,1037,1541
+2024,Delhi,goods,605,17530
+2024,Goa,2w,10106,55766
+2024,Goa,3w,54,177
+2024,Goa,4w,1241,24967
+2024,Goa,bus,55,372
+2024,Goa,goods,36,2796
+2024,Gujarat,2w,65089,1273417
+2024,Gujarat,3w,3877,81784
+2024,Gujarat,4w,6264,450257
+2024,Gujarat,bus,329,4641
+2024,Gujarat,goods,190,78275
+2024,Haryana,2w,19167,552983
+2024,Haryana,3w,19820,36114
+2024,Haryana,4w,3877,349111
+2024,Haryana,bus,21,3677
+2024,Haryana,goods,121,49206
+2024,Himachal Pradesh,2w,1288,77817
+2024,Himachal Pradesh,3w,151,637
+2024,Himachal Pradesh,4w,289,57169
+2024,Himachal Pradesh,bus,0,299
+2024,Himachal Pradesh,goods,42,11032
+2024,Jammu And Kashmir,2w,3003,93050
+2024,Jammu And Kashmir,3w,9880,13369
+2024,Jammu And Kashmir,4w,276,62894
+2024,Jammu And Kashmir,bus,50,720
+2024,Jammu And Kashmir,goods,6,8639
+2024,Jharkhand,2w,10336,459530
+2024,Jharkhand,3w,15006,25922
+2024,Jharkhand,4w,592,61702
+2024,Jharkhand,bus,0,839
+2024,Jharkhand,goods,47,29610
+2024,Karnataka,2w,155519,1346485
+2024,Karnataka,3w,8204,73907
+2024,Karnataka,4w,14148,380417
+2024,Karnataka,bus,848,7859
+2024,Karnataka,goods,504,67519
+2024,Kerala,2w,66884,509541
+2024,Kerala,3w,5091,29059
+2024,Kerala,4w,11051,214293
+2024,Kerala,bus,70,2068
+2024,Kerala,goods,169,23005
+2024,Ladakh,2w,18,926
+2024,Ladakh,3w,0,0
+2024,Ladakh,4w,0,3414
+2024,Ladakh,bus,0,49
+2024,Ladakh,goods,0,957
+2024,Lakshadweep,2w,3,126
+2024,Lakshadweep,3w,1,12
+2024,Lakshadweep,4w,0,22
+2024,Lakshadweep,bus,0,1
+2024,Lakshadweep,goods,0,4
+2024,Madhya Pradesh,2w,65901,1266356
+2024,Madhya Pradesh,3w,31688,52167
+2024,Madhya Pradesh,4w,2592,307664
+2024,Madhya Pradesh,bus,123,3543
+2024,Madhya Pradesh,goods,184,32111
+2024,Maharashtra,2w,210167,2051343
+2024,Maharashtra,3w,14351,87269
+2024,Maharashtra,4w,14972,604225
+2024,Maharashtra,bus,965,6040
+2024,Maharashtra,goods,1307,122609
+2024,Manipur,2w,76,22071
+2024,Manipur,3w,269,494
+2024,Manipur,4w,77,5085
+2024,Manipur,bus,0,5
+2024,Manipur,goods,0,426
+2024,Meghalaya,2w,209,22853
+2024,Meghalaya,3w,335,885
+2024,Meghalaya,4w,39,13935
+2024,Meghalaya,bus,0,51
+2024,Meghalaya,goods,231,3991
+2024,Mizoram,2w,558,22751
+2024,Mizoram,3w,0,414
+2024,Mizoram,4w,2,4686
+2024,Mizoram,bus,0,0
+2024,Mizoram,goods,0,2016
+2024,Nagaland,2w,7,6396
+2024,Nagaland,3w,2,688
+2024,Nagaland,4w,3,7925
+2024,Nagaland,bus,0,428
+2024,Nagaland,goods,1,11744
+2024,Odisha,2w,56309,643701
+2024,Odisha,3w,6216,23333
+2024,Odisha,4w,2504,100049
+2024,Odisha,bus,120,2541
+2024,Odisha,goods,165,36327
+2024,Puducherry,2w,4046,50778
+2024,Puducherry,3w,315,414
+2024,Puducherry,4w,140,13425
+2024,Puducherry,bus,0,190
+2024,Puducherry,goods,11,467
+2024,Punjab,2w,19861,464711
+2024,Punjab,3w,23052,27074
+2024,Punjab,4w,1484,190545
+2024,Punjab,bus,11,813
+2024,Punjab,goods,60,18251
+2024,Rajasthan,2w,76819,1181499
+2024,Rajasthan,3w,26024,48616
+2024,Rajasthan,4w,6193,341430
+2024,Rajasthan,bus,16,2886
+2024,Rajasthan,goods,332,70781
+2024,Sikkim,2w,1,5938
+2024,Sikkim,3w,0,0
+2024,Sikkim,4w,6,5179
+2024,Sikkim,bus,0,16
+2024,Sikkim,goods,0,477
+2024,Tamil Nadu,2w,114761,1509427
+2024,Tamil Nadu,3w,7918,55419
+2024,Tamil Nadu,4w,7793,305132
+2024,Tamil Nadu,bus,90,7504
+2024,Tamil Nadu,goods,895,62446
+2024,Telangana,2w,65342,723291
+2024,Telangana,3w,4003,43258
+2024,Telangana,4w,5691,223136
+2024,Telangana,bus,348,4349
+2024,Telangana,goods,241,31062
+2024,Tripura,2w,415,41247
+2024,Tripura,3w,9106,13685
+2024,Tripura,4w,39,6052
+2024,Tripura,bus,0,93
+2024,Tripura,goods,54,2432
+2024,Dadra & Nagar Haveli & Daman & Diu,2w,261,12009
+2024,Dadra & Nagar Haveli & Daman & Diu,3w,14,91
+2024,Dadra & Nagar Haveli & Daman & Diu,4w,62,7559
+2024,Dadra & Nagar Haveli & Daman & Diu,bus,0,812
+2024,Dadra & Nagar Haveli & Daman & Diu,goods,2,3571
+2024,Uttarakhand,2w,8247,195303
+2024,Uttarakhand,3w,10976,12219
+2024,Uttarakhand,4w,598,65335
+2024,Uttarakhand,bus,12,822
+2024,Uttarakhand,goods,2,7213
+2024,Uttar Pradesh,2w,95632,2745463
+2024,Uttar Pradesh,3w,266116,310607
+2024,Uttar Pradesh,4w,6876,613990
+2024,Uttar Pradesh,bus,17,5184
+2024,Uttar Pradesh,goods,679,72541
+2024,West Bengal,2w,22913,991069
+2024,West Bengal,3w,19125,27618
+2024,West Bengal,4w,3390,130804
+2024,West Bengal,bus,27,2080
+2024,West Bengal,goods,172,30936
+2025,Andaman And Nicobar Islands,2w,86,6458
+2025,Andaman And Nicobar Islands,3w,0,223
+2025,Andaman And Nicobar Islands,4w,75,2621
+2025,Andaman And Nicobar Islands,bus,2,16
+2025,Andaman And Nicobar Islands,goods,3,326
+2025,Andhra Pradesh,2w,49416,722966
+2025,Andhra Pradesh,3w,5218,43239
+2025,Andhra Pradesh,4w,4940,117905
+2025,Andhra Pradesh,bus,48,3731
+2025,Andhra Pradesh,goods,216,34738
+2025,Arunachal Pradesh,2w,47,17153
+2025,Arunachal Pradesh,3w,2,117
+2025,Arunachal Pradesh,4w,44,17729
+2025,Arunachal Pradesh,bus,10,1619
+2025,Arunachal Pradesh,goods,0,3410
+2025,Assam,2w,3670,407976
+2025,Assam,3w,80823,85544
+2025,Assam,4w,457,76653
+2025,Assam,bus,88,749
+2025,Assam,goods,105,23751
+2025,Bihar,2w,28085,1217973
+2025,Bihar,3w,94391,119634
+2025,Bihar,4w,1136,117791
+2025,Bihar,bus,0,1980
+2025,Bihar,goods,190,47343
+2025,Chandigarh,2w,1540,25337
+2025,Chandigarh,3w,1950,2156
+2025,Chandigarh,4w,1643,22076
+2025,Chandigarh,bus,15,346
+2025,Chandigarh,goods,20,826
+2025,Chhattisgarh,2w,31010,556736
+2025,Chhattisgarh,3w,13940,15874
+2025,Chhattisgarh,4w,2680,133357
+2025,Chhattisgarh,bus,0,1198
+2025,Chhattisgarh,goods,114,27769
+2025,Delhi,2w,36961,532394
+2025,Delhi,3w,59543,67729
+2025,Delhi,4w,14842,195483
+2025,Delhi,bus,1382,1987
+2025,Delhi,goods,1028,20149
+2025,Goa,2w,7662,57840
+2025,Goa,3w,30,156
+2025,Goa,4w,1600,24798
+2025,Goa,bus,32,363
+2025,Goa,goods,45,2954
+2025,Gujarat,2w,58956,1431991
+2025,Gujarat,3w,4831,87286
+2025,Gujarat,4w,11598,466630
+2025,Gujarat,bus,116,4333
+2025,Gujarat,goods,249,87263
+2025,Haryana,2w,13993,603672
+2025,Haryana,3w,18165,32847
+2025,Haryana,4w,4430,374456
+2025,Haryana,bus,68,4386
+2025,Haryana,goods,737,59764
+2025,Himachal Pradesh,2w,1065,86463
+2025,Himachal Pradesh,3w,176,466
+2025,Himachal Pradesh,4w,662,63278
+2025,Himachal Pradesh,bus,1,466
+2025,Himachal Pradesh,goods,38,11512
+2025,Jammu And Kashmir,2w,2495,98554
+2025,Jammu And Kashmir,3w,8831,12732
+2025,Jammu And Kashmir,4w,489,69000
+2025,Jammu And Kashmir,bus,0,627
+2025,Jammu And Kashmir,goods,18,8407
+2025,Jharkhand,2w,11820,535371
+2025,Jharkhand,3w,21291,33489
+2025,Jharkhand,4w,799,72169
+2025,Jharkhand,bus,0,1039
+2025,Jharkhand,goods,118,35637
+2025,Karnataka,2w,170797,1344901
+2025,Karnataka,3w,10390,69220
+2025,Karnataka,4w,21175,412040
+2025,Karnataka,bus,447,6235
+2025,Karnataka,goods,860,71396
+2025,Kerala,2w,80483,572897
+2025,Kerala,3w,6305,30864
+2025,Kerala,4w,19644,254082
+2025,Kerala,bus,12,2627
+2025,Kerala,goods,520,26510
+2025,Ladakh,2w,0,510
+2025,Ladakh,3w,0,1
+2025,Ladakh,4w,3,2885
+2025,Ladakh,bus,0,32
+2025,Ladakh,goods,0,803
+2025,Lakshadweep,2w,18,727
+2025,Lakshadweep,3w,5,28
+2025,Lakshadweep,4w,0,26
+2025,Lakshadweep,bus,0,0
+2025,Lakshadweep,goods,0,10
+2025,Madhya Pradesh,2w,98690,1271512
+2025,Madhya Pradesh,3w,35827,55321
+2025,Madhya Pradesh,4w,4979,329546
+2025,Madhya Pradesh,bus,30,4247
+2025,Madhya Pradesh,goods,404,32524
+2025,Maharashtra,2w,216183,2293899
+2025,Maharashtra,3w,15791,94507
+2025,Maharashtra,4w,30591,732611
+2025,Maharashtra,bus,1440,9468
+2025,Maharashtra,goods,2533,139804
+2025,Manipur,2w,334,26764
+2025,Manipur,3w,743,1017
+2025,Manipur,4w,120,7050
+2025,Manipur,bus,0,12
+2025,Manipur,goods,3,719
+2025,Meghalaya,2w,224,24487
+2025,Meghalaya,3w,594,1151
+2025,Meghalaya,4w,113,14714
+2025,Meghalaya,bus,0,58
+2025,Meghalaya,goods,14,2819
+2025,Mizoram,2w,817,23203
+2025,Mizoram,3w,0,89
+2025,Mizoram,4w,8,4865
+2025,Mizoram,bus,0,1
+2025,Mizoram,goods,0,2050
+2025,Nagaland,2w,14,6331
+2025,Nagaland,3w,0,569
+2025,Nagaland,4w,8,7984
+2025,Nagaland,bus,0,446
+2025,Nagaland,goods,1,11046
+2025,Odisha,2w,67547,714811
+2025,Odisha,3w,6373,25612
+2025,Odisha,4w,4543,114506
+2025,Odisha,bus,209,1757
+2025,Odisha,goods,533,32681
+2025,Puducherry,2w,3875,55845
+2025,Puducherry,3w,544,661
+2025,Puducherry,4w,156,14508
+2025,Puducherry,bus,25,232
+2025,Puducherry,goods,11,638
+2025,Punjab,2w,27263,542352
+2025,Punjab,3w,14057,17054
+2025,Punjab,4w,3817,218703
+2025,Punjab,bus,1,872
+2025,Punjab,goods,140,18292
+2025,Rajasthan,2w,79700,1176511
+2025,Rajasthan,3w,22603,44111
+2025,Rajasthan,4w,11314,384726
+2025,Rajasthan,bus,14,2651
+2025,Rajasthan,goods,809,71092
+2025,Sikkim,2w,3,5833
+2025,Sikkim,3w,0,0
+2025,Sikkim,4w,6,4380
+2025,Sikkim,bus,0,35
+2025,Sikkim,goods,0,394
+2025,Tamil Nadu,2w,136466,1624950
+2025,Tamil Nadu,3w,12533,55162
+2025,Tamil Nadu,4w,15185,341274
+2025,Tamil Nadu,bus,435,9679
+2025,Tamil Nadu,goods,1613,65435
+2025,Telangana,2w,60914,706508
+2025,Telangana,3w,3828,54805
+2025,Telangana,4w,18061,229626
+2025,Telangana,bus,480,4513
+2025,Telangana,goods,391,32791
+2025,Tripura,2w,521,34760
+2025,Tripura,3w,9626,12014
+2025,Tripura,4w,38,6282
+2025,Tripura,bus,0,57
+2025,Tripura,goods,44,2609
+2025,Dadra & Nagar Haveli & Daman & Diu,2w,174,14262
+2025,Dadra & Nagar Haveli & Daman & Diu,3w,32,129
+2025,Dadra & Nagar Haveli & Daman & Diu,4w,89,9076
+2025,Dadra & Nagar Haveli & Daman & Diu,bus,0,637
+2025,Dadra & Nagar Haveli & Daman & Diu,goods,6,2934
+2025,Uttarakhand,2w,8640,206515
+2025,Uttarakhand,3w,10455,11618
+2025,Uttarakhand,4w,1113,68500
+2025,Uttarakhand,bus,10,754
+2025,Uttarakhand,goods,30,7617
+2025,Uttar Pradesh,2w,116384,3046570
+2025,Uttar Pradesh,3w,274240,309298
+2025,Uttar Pradesh,4w,13892,656150
+2025,Uttar Pradesh,bus,88,7799
+2025,Uttar Pradesh,goods,655,69785
+2025,West Bengal,2w,26377,1023613
+2025,West Bengal,3w,68251,79819
+2025,West Bengal,4w,6018,146458
+2025,West Bengal,bus,5,2534
+2025,West Bengal,goods,294,31984
+2026,Andaman And Nicobar Islands,2w,147,8401
+2026,Andaman And Nicobar Islands,3w,0,427
+2026,Andaman And Nicobar Islands,4w,73,2957
+2026,Andaman And Nicobar Islands,bus,0,42
+2026,Andaman And Nicobar Islands,goods,1,308
+2026,Andhra Pradesh,2w,95686,853204
+2026,Andhra Pradesh,3w,10624,59674
+2026,Andhra Pradesh,4w,11594,144553
+2026,Andhra Pradesh,bus,178,3593
+2026,Andhra Pradesh,goods,1230,47465
+2026,Arunachal Pradesh,2w,50,17338
+2026,Arunachal Pradesh,3w,17,110
+2026,Arunachal Pradesh,4w,107,19493
+2026,Arunachal Pradesh,bus,0,858
+2026,Arunachal Pradesh,goods,5,3687
+2026,Assam,2w,6038,421259
+2026,Assam,3w,102813,105886
+2026,Assam,4w,893,85062
+2026,Assam,bus,47,744
+2026,Assam,goods,157,24783
+2026,Bihar,2w,46459,1310322
+2026,Bihar,3w,117403,138300
+2026,Bihar,4w,2404,143904
+2026,Bihar,bus,98,2369
+2026,Bihar,goods,407,53952
+2026,Chandigarh,2w,1415,27699
+2026,Chandigarh,3w,1642,1895
+2026,Chandigarh,4w,2958,23392
+2026,Chandigarh,bus,133,399
+2026,Chandigarh,goods,31,925
+2026,Chhattisgarh,2w,45140,550506
+2026,Chhattisgarh,3w,16642,18480
+2026,Chhattisgarh,4w,4657,131227
+2026,Chhattisgarh,bus,0,1255
+2026,Chhattisgarh,goods,479,30748
+2026,Delhi,2w,68089,634871
+2026,Delhi,3w,17661,31290
+2026,Delhi,4w,30334,223022
+2026,Delhi,bus,1739,2176
+2026,Delhi,goods,3145,25236
+2026,Goa,2w,10520,62995
+2026,Goa,3w,47,171
+2026,Goa,4w,2613,25990
+2026,Goa,bus,27,214
+2026,Goa,goods,42,2923
+2026,Gujarat,2w,98715,1667208
+2026,Gujarat,3w,5454,98624
+2026,Gujarat,4w,24933,534463
+2026,Gujarat,bus,764,5455
+2026,Gujarat,goods,600,97260
+2026,Haryana,2w,18159,681513
+2026,Haryana,3w,19459,33591
+2026,Haryana,4w,7851,412305
+2026,Haryana,bus,247,3691
+2026,Haryana,goods,1539,75907
+2026,Himachal Pradesh,2w,1401,93420
+2026,Himachal Pradesh,3w,91,190
+2026,Himachal Pradesh,4w,1238,69115
+2026,Himachal Pradesh,bus,297,815
+2026,Himachal Pradesh,goods,95,11741
+2026,Jammu And Kashmir,2w,4437,121469
+2026,Jammu And Kashmir,3w,12322,16830
+2026,Jammu And Kashmir,4w,1070,82075
+2026,Jammu And Kashmir,bus,0,611
+2026,Jammu And Kashmir,goods,93,10062
+2026,Jharkhand,2w,18431,564644
+2026,Jharkhand,3w,29000,39289
+2026,Jharkhand,4w,1357,83405
+2026,Jharkhand,bus,15,702
+2026,Jharkhand,goods,199,39749
+2026,Karnataka,2w,261143,1587254
+2026,Karnataka,3w,11879,79556
+2026,Karnataka,4w,30574,468271
+2026,Karnataka,bus,120,6445
+2026,Karnataka,goods,1426,83559
+2026,Kerala,2w,115049,708938
+2026,Kerala,3w,12792,45479
+2026,Kerala,4w,30061,293838
+2026,Kerala,bus,9,2761
+2026,Kerala,goods,1204,34402
+2026,Ladakh,2w,2,850
+2026,Ladakh,3w,0,0
+2026,Ladakh,4w,11,3910
+2026,Ladakh,bus,0,22
+2026,Ladakh,goods,1,508
+2026,Lakshadweep,2w,89,1053
+2026,Lakshadweep,3w,3,24
+2026,Lakshadweep,4w,1,70
+2026,Lakshadweep,bus,0,0
+2026,Lakshadweep,goods,0,7
+2026,Madhya Pradesh,2w,156397,1397493
+2026,Madhya Pradesh,3w,40519,62325
+2026,Madhya Pradesh,4w,8566,357845
+2026,Madhya Pradesh,bus,276,3758
+2026,Madhya Pradesh,goods,1007,40204
+2026,Maharashtra,2w,319837,2627293
+2026,Maharashtra,3w,15731,66875
+2026,Maharashtra,4w,50804,737075
+2026,Maharashtra,bus,1935,10041
+2026,Maharashtra,goods,8473,159570
+2026,Manipur,2w,811,29057
+2026,Manipur,3w,1083,1361
+2026,Manipur,4w,164,6458
+2026,Manipur,bus,0,2
+2026,Manipur,goods,0,822
+2026,Meghalaya,2w,104,28324
+2026,Meghalaya,3w,929,1603
+2026,Meghalaya,4w,134,15220
+2026,Meghalaya,bus,22,106
+2026,Meghalaya,goods,12,2770
+2026,Mizoram,2w,1562,27360
+2026,Mizoram,3w,1,199
+2026,Mizoram,4w,16,5042
+2026,Mizoram,bus,0,1
+2026,Mizoram,goods,0,2709
+2026,Nagaland,2w,9,7768
+2026,Nagaland,3w,0,636
+2026,Nagaland,4w,23,9826
+2026,Nagaland,bus,0,55
+2026,Nagaland,goods,0,12732
+2026,Odisha,2w,138737,817626
+2026,Odisha,3w,9896,34224
+2026,Odisha,4w,10387,128800
+2026,Odisha,bus,225,1791
+2026,Odisha,goods,1447,36438
+2026,Puducherry,2w,6797,67468
+2026,Puducherry,3w,560,801
+2026,Puducherry,4w,252,17322
+2026,Puducherry,bus,26,332
+2026,Puducherry,goods,7,594
+2026,Punjab,2w,37227,633192
+2026,Punjab,3w,16931,20275
+2026,Punjab,4w,8096,261507
+2026,Punjab,bus,0,1205
+2026,Punjab,goods,466,21462
+2026,Rajasthan,2w,128649,1341790
+2026,Rajasthan,3w,31492,56455
+2026,Rajasthan,4w,25098,436898
+2026,Rajasthan,bus,417,2842
+2026,Rajasthan,goods,4267,79371
+2026,Sikkim,2w,10,6938
+2026,Sikkim,3w,0,0
+2026,Sikkim,4w,12,5190
+2026,Sikkim,bus,0,14
+2026,Sikkim,goods,0,550
+2026,Tamil Nadu,2w,240278,2032594
+2026,Tamil Nadu,3w,11597,62070
+2026,Tamil Nadu,4w,29253,424618
+2026,Tamil Nadu,bus,457,9312
+2026,Tamil Nadu,goods,3039,85918
+2026,Telangana,2w,101999,801633
+2026,Telangana,3w,9394,45238
+2026,Telangana,4w,38877,265406
+2026,Telangana,bus,183,2857
+2026,Telangana,goods,769,31737
+2026,Tripura,2w,655,36937
+2026,Tripura,3w,9339,10915
+2026,Tripura,4w,61,7722
+2026,Tripura,bus,0,135
+2026,Tripura,goods,70,2661
+2026,Dadra & Nagar Haveli & Daman & Diu,2w,266,15869
+2026,Dadra & Nagar Haveli & Daman & Diu,3w,19,90
+2026,Dadra & Nagar Haveli & Daman & Diu,4w,114,9199
+2026,Dadra & Nagar Haveli & Daman & Diu,bus,0,513
+2026,Dadra & Nagar Haveli & Daman & Diu,goods,14,2792
+2026,Uttarakhand,2w,12677,233161
+2026,Uttarakhand,3w,11677,12410
+2026,Uttarakhand,4w,2649,80417
+2026,Uttarakhand,bus,1,798
+2026,Uttarakhand,goods,80,8383
+2026,Uttar Pradesh,2w,180244,3347647
+2026,Uttar Pradesh,3w,284939,316810
+2026,Uttar Pradesh,4w,22895,740997
+2026,Uttar Pradesh,bus,213,4303
+2026,Uttar Pradesh,goods,2015,76961
+2026,West Bengal,2w,41982,1104815
+2026,West Bengal,3w,107158,112861
+2026,West Bengal,4w,8874,161882
+2026,West Bengal,bus,25,1943
+2026,West Bengal,goods,608,37941

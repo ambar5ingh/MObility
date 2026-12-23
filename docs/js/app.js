@@ -18,7 +18,7 @@ const pct = (v, d = 1) => (v == null || !isFinite(v) ? '–' : fmt(v * 100, d) +
 
 const D = {};            // loaded data
 const P = { ...M.DEFAULTS };
-const S = { layer: 'ev_share', geo: 'state', year: 2025, seg: 'all', focus: null };
+const S = { layer: 'ev_share', geo: 'state', year: 2026, seg: 'all', focus: null };
 let MM, aqPoints = null, pendingView = null;
 const distProps = {};    // id -> props
 const stateProps = {};   // name -> props
@@ -34,7 +34,7 @@ const LAYERS = {
   chg_fast: { name: 'Fast DC stations (≥ 50 kW)', geo: ['state', 'district'], val: (s, p) => p.ev[2], f: (v) => fmt(v) },
   chg_car: { name: 'Car-capable stations', geo: ['state', 'district'], val: (s, p) => p.ev[3], f: (v) => fmt(v) },
   chg_dens: { name: 'Stations per 1,000 km²', geo: ['state', 'district'], val: (s, p) => (p.area ? (p.ev[0] / p.area) * 1000 : null), f: (v) => fmt(v, 1) },
-  ev_per_chg: { name: 'EVs on the road per public connector', geo: ['state'], seg: true, reverse: true, val: (s, p) => (p.ev[1] ? M.stock(D.vahan, P, s, 2025, S.seg) / p.ev[1] : null), f: (v) => fmt(v, 0) },
+  ev_per_chg: { name: 'EVs on the road per public connector', geo: ['state'], seg: true, reverse: true, val: (s, p) => (p.ev[1] ? M.stock(D.vahan, P, s, M.LAST, S.seg) / p.ev[1] : null), f: (v) => fmt(v, 0) },
   s2030: { name: 'Scenario: EV share of sales in 2030', geo: ['state'], seg: true, val: (s) => M.share(D.vahan, P, s, 2030, S.seg), f: (v) => pct(v, 0) },
   co2_2030: { name: 'Scenario: CO₂ avoided in 2030 (t/yr)', geo: ['state'], seg: true, val: (s) => M.avoided(D.vahan, P, s, 2030, S.seg), f: tonnes },
   pm: { name: 'Tailpipe PM2.5 avoided by EVs (t/yr)', geo: ['state'], yr: true, seg: true, val: (s) => M.pollutant(D.vahan, P, s, S.year, S.seg, 'pm'), f: (v) => fmt(v, 1) + ' t' },
@@ -73,7 +73,8 @@ function initControls() {
     lay.value = S.layer;
   };
   fill();
-  $('#year').max = M.LAST; $('#year').value = S.year; $('#year-v').textContent = S.year;
+  $('.yr-ticks').innerHTML = `<span>2016</span><span>2021</span><span>${M.LAST}</span>`;
+  $('#year').max = M.LAST; $('#year').value = S.year; $('#year-v').textContent = yLabel(S.year);
   $('#year-play').onclick = playYears;
   $('#scenario').innerHTML = Object.entries(M.SCENARIOS).map(([k, s]) => `<option value="${k}">${s.name}</option>`).join('');
   // range selects
@@ -86,7 +87,7 @@ function initControls() {
   syncLevers();
   lay.onchange = () => { S.layer = lay.value; render(); };
   $('#geo').onchange = (e) => { S.geo = e.target.value; fill(); render(); };
-  $('#year').oninput = (e) => { stopPlay(); S.year = +e.target.value; $('#year-v').textContent = S.year; render(); };
+  $('#year').oninput = (e) => { stopPlay(); S.year = +e.target.value; $('#year-v').textContent = yLabel(S.year); render(); };
   $('#seg').onchange = (e) => { S.seg = e.target.value; render(); };
   $('#scenario').onchange = (e) => { P.scenario = e.target.value; leversChanged(); };
   ['ef', 'ef30', 'loss', 'wtt', 'vkt2', 'vkt3', 'vkt4', 'vktb', 'vktg', 'disp3'].forEach((k) => ($('#' + k).onchange = (e) => { P[k] = +e.target.value; leversChanged(); }));
@@ -127,7 +128,7 @@ function playYears() {
   $('#year-play').textContent = '❚❚'; $('#year-play').classList.add('on');
   const step = () => {
     if (S.year >= M.LAST) { stopPlay(); return; }
-    S.year++; $('#year').value = S.year; $('#year-v').textContent = S.year; render();
+    S.year++; $('#year').value = S.year; $('#year-v').textContent = yLabel(S.year); render();
   };
   step(); playT = setInterval(step, 1100);
 }
@@ -187,6 +188,8 @@ function goMap(o) {
     writeHash();
   }, 60);
 }
+const yLabel = (y) => (M.PARTIAL && y === M.LAST ? y + ' (to date)' : String(y));
+const YRS2 = (yrs) => { const o = [...yrs]; for (let y = yrs[yrs.length - 1] + 1; y <= M.HORIZON; y++) o.push(y); return o; };
 const SSEGS = () => M.SEGS.filter((g) => !M.NAT_ONLY.includes(g));
 function flyStreet() { const c = D.cities.find((x) => x[0] === 'Bengaluru'); MM.flyStreet(c ? c[2] : 77.6408, c ? c[1] : 12.9719); }
 function renderLegend2() { render(); }
@@ -290,7 +293,7 @@ function render() {
   $('#scen-ex').textContent = sc.desc;
   $('#scen-pill').textContent = 'Scenario: ' + sc.short;
   writeHash();
-  $('#scope-line').innerHTML = `<b>${esc(d.name)}</b>${d.yr ? ' · ' + S.year : ''}${d.seg ? ' · ' + M.SEG_LABEL[S.seg] : ''}. Vahan registrations by state; Telangana and some states joined Vahan late, so early years undercount. Charging = BEE list to 26 Oct 2025.`;
+  $('#scope-line').innerHTML = `<b>${esc(d.name)}</b>${d.yr ? ' · ' + yLabel(S.year) : ''}${d.seg ? ' · ' + M.SEG_LABEL[S.seg] : ''}. Vahan registrations by state${M.PARTIAL ? ' (' + M.LAST + ' to ' + M.PARTIAL.asof + ')' : ''}; Telangana and some states joined Vahan late, so early years undercount. Charging = BEE list to 26 Oct 2025.`;
 }
 function renderLegend(d, br, ramp) {
   const f = d.f;
@@ -308,10 +311,10 @@ function renderKPIs() {
   const r = M.reg(V, null, y, seg);
   const tot = Object.values(stateProps).reduce((a, p) => [a[0] + p.ev[0], a[1] + p.ev[1], a[2] + p.ev[2]], [0, 0, 0]);
   $('#kpis').innerHTML = [
-    kpi(`EVs registered ${y}`, big(r.ev)),
+    kpi(`EVs registered ${yLabel(y)}`, big(r.ev)),
     kpi('EV share', pct(r.tot ? r.ev / r.tot : null)),
     kpi('EV fleet', big(M.stock(V, P, null, y, seg))),
-    kpi(`CO₂ avoided ${y}`, tonnes(M.avoided(V, P, null, y, seg)), true),
+    kpi(`CO₂ avoided ${yLabel(y)}`, tonnes(M.avoided(V, P, null, y, seg)), true),
     kpi('Public stations', fmt(tot[0])),
     kpi('Fast DC ≥50 kW', fmt(tot[2])),
     kpi(`EV share 2030`, pct(M.NAT_ONLY.includes(seg) ? null : M.share(V, P, null, 2030, seg), 0)),
@@ -352,29 +355,29 @@ function renderProfile() {
   if (S.focus.kind === 'state') {
     const s = S.focus.key, p = stateProps[s];
     const has = !!V.states[s];
-    const yrs = V.years.filter((y) => y >= 2018);
-    const r = M.reg(V, s, 2025, 'all');
-    const st = M.stock(V, P, s, 2025, 'all');
+    const yrs = V.years.filter((y) => y >= 2018 && y <= M.LAST);
+    const r = M.reg(V, s, M.LAST, 'all');
+    const st = M.stock(V, P, s, M.LAST, 'all');
     const ops = topOps((row) => D.distState[row[7]] === s);
     el.innerHTML = `<div class="d-head"><div><h2>${esc(s)}</h2><div class="st">State / UT profile</div></div></div>
       <div class="mini-grid">
-        <div class="mini"><div class="k">EVs 2025</div><div class="v">${big(r.ev)}</div></div>
+        <div class="mini"><div class="k">EVs ${M.YL()}</div><div class="v">${big(r.ev)}</div></div>
         <div class="mini"><div class="k">EV share</div><div class="v">${pct(r.tot ? r.ev / r.tot : 0)}</div></div>
         <div class="mini"><div class="k">EV fleet</div><div class="v">${big(st)}</div></div>
-        <div class="mini"><div class="k">CO₂ avoided</div><div class="v">${tonnes(M.avoided(V, P, s, 2025, 'all'))}<small>/yr</small></div></div>
+        <div class="mini"><div class="k">CO₂ avoided</div><div class="v">${tonnes(M.avoided(V, P, s, M.LAST, 'all'))}<small>/yr</small></div></div>
         <div class="mini"><div class="k">Stations</div><div class="v">${fmt(p.ev[0])}</div></div>
         <div class="mini"><div class="k">EVs / connector</div><div class="v">${p.ev[1] ? fmt(st / p.ev[1]) : '–'}</div></div>
-        <div class="mini"><div class="k">PM2.5 avoided</div><div class="v">${fmt(M.pollutant(V, P, s, 2025, 'all', 'pm'), 1)}<small>t/yr</small></div></div>
-        <div class="mini"><div class="k">NOx avoided</div><div class="v">${fmt(M.pollutant(V, P, s, 2025, 'all', 'nox'), 0)}<small>t/yr</small></div></div>
+        <div class="mini"><div class="k">PM2.5 avoided</div><div class="v">${fmt(M.pollutant(V, P, s, M.LAST, 'all', 'pm'), 1)}<small>t/yr</small></div></div>
+        <div class="mini"><div class="k">NOx avoided</div><div class="v">${fmt(M.pollutant(V, P, s, M.LAST, 'all', 'nox'), 0)}<small>t/yr</small></div></div>
         <div class="mini"><div class="k">Corridor ≤25 km fast DC</div><div class="v">${(() => { const g = X.stateGaps()[s]; return g && g.km ? pct(1 - g.unc / g.km, 0) : '–'; })()}</div></div>
       </div>
       <div class="prof-actions"><button class="btn-primary" id="to-report">Report card (PDF)</button><button class="btn-ghost" id="to-compare">Compare</button><button class="btn-ghost" id="to-tco">EV cost</button></div>
       <p class="pol-line">${X.POLICY[s] ? `<b>EV policy:</b> <a href="${esc(X.POLICY[s].url)}" target="_blank" rel="noopener">${esc(X.POLICY[s].name)}</a>, effective ${X.POLICY[s].date}` : '<b>EV policy:</b> none listed'}</p>
       ${has ? `<div class="h4">EV share of new registrations</div>
       <div class="chart-legend">${SSEGS().map((g) => `<span><i style="background:${M.SEG_COLOR[g]}"></i>${M.SEG_LABEL[g]}</span>`).join('')}<span><i style="background:#94a3b8"></i>dashed = scenario</span></div>
-      ${lineChart(SSEGS().flatMap((g) => [{ c: M.SEG_COLOR[g], v: [...yrs, 2026, 2027, 2028, 2029, 2030].map((y) => (y <= 2025 ? M.share(V, P, s, y, g) : null)) }, { c: M.SEG_COLOR[g], dash: 1, v: [...yrs, 2026, 2027, 2028, 2029, 2030].map((y) => (y >= 2025 ? M.share(V, P, s, y, g) : null)) }]), [...yrs, 2026, 2027, 2028, 2029, 2030], { f: (v) => fmt(v * 100) + '%', split: 2025, mark: X.POLICY[s] ? +X.POLICY[s].date.slice(0, 4) : null })}
+      ${lineChart(SSEGS().flatMap((g) => [{ c: M.SEG_COLOR[g], v: YRS2(yrs).map((y) => (y <= M.LAST ? M.share(V, P, s, y, g) : null)) }, { c: M.SEG_COLOR[g], dash: 1, v: YRS2(yrs).map((y) => (y >= M.LAST ? M.share(V, P, s, y, g) : null)) }]), YRS2(yrs), { f: (v) => fmt(v * 100) + '%', split: M.LAST, mark: X.POLICY[s] ? +X.POLICY[s].date.slice(0, 4) : null })}
       <div class="h4">EV registrations by segment</div>
-      <table class="spec">${SSEGS().map((g) => { const a = M.reg(V, s, 2025, g), b = M.reg(V, s, 2024, g); return `<tr><td>${M.SEG_LABEL[g]}</td><td>${fmt(a.ev)} <small style="color:var(--muted)">(${pct(a.tot ? a.ev / a.tot : 0)} share, ${b.ev ? (a.ev >= b.ev ? '+' : '') + pct(a.ev / b.ev - 1, 0) : '–'} y/y)</small></td></tr>`; }).join('')}</table>
+      <table class="spec">${SSEGS().map((g) => { const a = M.reg(V, s, M.LAST, g), b = M.reg(V, s, M.LAST - 1, g); return `<tr><td>${M.SEG_LABEL[g]}</td><td>${fmt(a.ev)} <small style="color:var(--muted)">(${pct(a.tot ? a.ev / a.tot : 0)} share, ${b.ev ? (a.ev >= b.ev ? '+' : '') + pct(a.ev / b.ev - 1, 0) : '–'} y/y)</small></td></tr>`; }).join('')}</table>
       <div class="h4">2030 · ${esc(M.SCENARIOS[P.scenario].name)}</div>
       <table class="spec"><tr><td>EV share of sales</td><td>${pct(M.share(V, P, s, 2030, 'all'), 0)}</td></tr><tr><td>EV fleet</td><td>${big(M.stock(V, P, s, 2030, 'all'))}</td></tr><tr><td>CO₂ avoided in 2030</td><td>${tonnes(M.avoided(V, P, s, 2030, 'all'))}</td></tr><tr><td>Connectors to hold today's ratio</td><td>${p.ev[1] ? fmt((M.stock(V, P, s, 2030, 'all') / st) * p.ev[1]) : '–'}</td></tr></table>` : '<p class="hint">No Vahan series for this state.</p>'}
       <div class="h4">Top charging operators</div>${ops}`;
@@ -498,7 +501,7 @@ function renderScenarios() {
     kpi('CO₂ avoided in 2030', tonnes(M.avoided(V, P, null, 2030, 'all')), true),
     kpi('Cumulative 2026–2030', tonnes(cum)),
   ].join('');
-  $('#sc-leg1').innerHTML = SSEGS().map((g) => `<span><i style="background:${M.SEG_COLOR[g]}"></i>${M.SEG_LABEL[g]}</span>`).join('') + `<span><i style="background:#111"></i>All</span><span>Vahan actuals to 2025, scenario after</span>`;
+  $('#sc-leg1').innerHTML = SSEGS().map((g) => `<span><i style="background:${M.SEG_COLOR[g]}"></i>${M.SEG_LABEL[g]}</span>`).join('') + `<span><i style="background:#111"></i>All</span><span>Vahan actuals to ${M.YL()}, scenario after</span>`;
   $('#sc-share').outerHTML = bigChart('sc-share', yrs, [...SSEGS(), 'all'].map((g) => ({ c: g === 'all' ? '#111' : M.SEG_COLOR[g], v: yrs.map((y) => M.share(V, P, null, y, g)) })), (v) => fmt(v * 100) + '%');
   // stacked-ish CO2 by segment (lines incl. total), compare scenarios for total
   const save = P.scenario;
@@ -509,11 +512,11 @@ function renderScenarios() {
   $('#sc-co2').outerHTML = bigChart('sc-co2', yrs, comp.map((c) => ({ c: cols[c.k], v: c.v, w: c.k === P.scenario ? 3 : 1.6 })), (v) => fmt(v, 0));
   const hp = yrs.map((y) => M.pollutant(V, P, null, y, 'all', 'pm')), hn = yrs.map((y) => M.pollutant(V, P, null, y, 'all', 'nox'));
   $('#sc-leg3').innerHTML = `<span><i style="background:#7c3aed"></i>NOx (left numbers)</span><span><i style="background:#dc2626"></i>PM2.5 × 10 (to share the scale)</span>`;
-  $('#sc-health').innerHTML = X.seriesChart(yrs, [{ c: '#7c3aed', v: hn }, { c: '#dc2626', v: hp.map((v) => v * 10) }], (v) => big(v), { h: 240 }) + `<p class="hint" style="font-size:.8rem">2025: ${fmt(hp[yrs.indexOf(2025)], 0)} t PM2.5 and ${big(hn[yrs.indexOf(2025)])} t NOx kept out of city air. 2030 (scenario): ${fmt(hp[yrs.length - 1], 0)} t PM2.5 and ${big(hn[yrs.length - 1])} t NOx. Tailpipe only, using ARAI emission factors for the vehicles EVs replace; power-plant emissions from charging are not counted, and they occur away from where most people breathe. Buses and trucks carry most of the NOx gain per vehicle.</p>`;
-  $('#sc-hd').innerHTML = `<table class="tbl"><thead><tr><th>Segment</th><th class="num">E-registrations 2024</th><th class="num">2025</th><th class="num">2030 (scenario)</th><th class="num">Fleet 2030</th><th class="num">CO₂ avoided 2030</th></tr></thead><tbody>${M.NAT_ONLY.concat(M.SEGS.filter((g) => (g === 'bus' || g === 'goods') && !M.NAT_ONLY.includes(g))).map((g) => `<tr><td>${M.SEG_LABEL[g]}</td><td class="num">${fmt(M.reg(V, null, 2024, g).ev)}</td><td class="num">${fmt(M.reg(V, null, 2025, g).ev)}</td><td class="num">${fmt(M.projReg(V, P, null, 2030, g).ev)}</td><td class="num">${big(M.stock(V, P, null, 2030, g))}</td><td class="num">${tonnes(M.avoided(V, P, null, 2030, g))}</td></tr>`).join('')}</tbody></table><p class="hint" style="font-size:.8rem">${M.NAT_ONLY.length ? 'India totals only. Fleet counts start in 2024, so they undercount older e-buses.' : 'State-level Vahan series.'} 30% goal: 7,500 e-buses a year by 2030 (delivering the 30,000 committed under PM-eBus Sewa and PM E-DRIVE) and 30,000 e-trucks; EV30@30: 12,500 e-buses (WRI India’s 50,000-bus goal) and 45,000 e-trucks; trend: 2025 growth rate halved.</p>`;
+  $('#sc-health').innerHTML = X.seriesChart(yrs, [{ c: '#7c3aed', v: hn }, { c: '#dc2626', v: hp.map((v) => v * 10) }], (v) => big(v), { h: 240 }) + `<p class="hint" style="font-size:.8rem">${M.YL()}: ${fmt(hp[yrs.indexOf(M.LAST)], 0)} t PM2.5 and ${big(hn[yrs.indexOf(M.LAST)])} t NOx kept out of city air. 2030 (scenario): ${fmt(hp[yrs.length - 1], 0)} t PM2.5 and ${big(hn[yrs.length - 1])} t NOx. Tailpipe only, using ARAI emission factors for the vehicles EVs replace; power-plant emissions from charging are not counted, and they occur away from where most people breathe. Buses and trucks carry most of the NOx gain per vehicle.</p>`;
+  $('#sc-hd').innerHTML = `<table class="tbl"><thead><tr><th>Segment</th><th class="num">E-registrations ${M.LAST - 1}</th><th class="num">${M.YL()}</th><th class="num">2030 (scenario)</th><th class="num">Fleet 2030</th><th class="num">CO₂ avoided 2030</th></tr></thead><tbody>${M.NAT_ONLY.concat(M.SEGS.filter((g) => (g === 'bus' || g === 'goods') && !M.NAT_ONLY.includes(g))).map((g) => `<tr><td>${M.SEG_LABEL[g]}</td><td class="num">${fmt(M.reg(V, null, M.LAST - 1, g).ev)}</td><td class="num">${fmt(M.reg(V, null, M.LAST, g).ev)}</td><td class="num">${fmt(M.projReg(V, P, null, 2030, g).ev)}</td><td class="num">${big(M.stock(V, P, null, 2030, g))}</td><td class="num">${tonnes(M.avoided(V, P, null, 2030, g))}</td></tr>`).join('')}</tbody></table><p class="hint" style="font-size:.8rem">${M.NAT_ONLY.length ? 'India totals only. Fleet counts start in 2024, so they undercount older e-buses.' : 'Sum of state-level Vahan series (buses = MPV + HPV, goods = LGV + MGV + HGV), 2019 onwards; e-buses and e-trucks registered before 2019 are not counted in the fleet.'} ${M.NAT_ONLY.length ? '30% goal: 7,500 e-buses a year by 2030 and 30,000 e-trucks; EV30@30: 12,500 e-buses and 45,000 e-trucks; trend: latest growth rate halved.' : '30% goal: e-buses reach 25% and e-trucks 5% of new registrations by 2030 (the 30,000+ e-buses under PM-eBus Sewa and PM E-DRIVE need roughly this pace); EV30@30: 40% and 10% (in line with WRI India’s 50,000-bus goal); trend: the last three years’ pace continues.'}</p>`;
   // table
-  const rows = Object.keys(V.states).map((s) => ({ s, sh25: M.share(V, P, s, 2025, 'all'), sh30: M.share(V, P, s, 2030, 'all'), fl: M.stock(V, P, s, 2030, 'all'), co2: M.avoided(V, P, s, 2030, 'all'), co25: M.avoided(V, P, s, 2025, 'all') })).sort((a, b) => b.co2 - a.co2);
-  $('#sc-table').innerHTML = `<table class="tbl"><thead><tr><th>State</th><th class="num">EV share 2025</th><th class="num">EV share 2030</th><th class="num">EV fleet 2030</th><th class="num">CO₂ avoided 2025</th><th class="num">CO₂ avoided 2030</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.s)}</td><td class="num">${pct(r.sh25)}</td><td class="num">${pct(r.sh30, 0)}</td><td class="num">${big(r.fl)}</td><td class="num">${tonnes(r.co25)}</td><td class="num">${tonnes(r.co2)}</td></tr>`).join('')}</tbody></table>`;
+  const rows = Object.keys(V.states).map((s) => ({ s, sh25: M.share(V, P, s, M.LAST, 'all'), sh30: M.share(V, P, s, 2030, 'all'), fl: M.stock(V, P, s, 2030, 'all'), co2: M.avoided(V, P, s, 2030, 'all'), co25: M.avoided(V, P, s, M.LAST, 'all') })).sort((a, b) => b.co2 - a.co2);
+  $('#sc-table').innerHTML = `<table class="tbl"><thead><tr><th>State</th><th class="num">EV share ${M.YL()}</th><th class="num">EV share 2030</th><th class="num">EV fleet 2030</th><th class="num">CO₂ avoided ${M.YL()}</th><th class="num">CO₂ avoided 2030</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.s)}</td><td class="num">${pct(r.sh25)}</td><td class="num">${pct(r.sh30, 0)}</td><td class="num">${big(r.fl)}</td><td class="num">${tonnes(r.co25)}</td><td class="num">${tonnes(r.co2)}</td></tr>`).join('')}</tbody></table>`;
 }
 function bigChart(id, years, series, f) {
   const W = 900, H = 300, P = { l: 50, r: 16, t: 12, b: 26 };
@@ -523,7 +526,7 @@ function bigChart(id, years, series, f) {
   let g = '';
   for (let i = 0; i <= 4; i++) { const v = (max * i) / 4; g += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#eee7d6"/><text x="${P.l - 6}" y="${y(v) + 4}" text-anchor="end">${f(v)}</text>`; }
   years.forEach((yr, i) => (g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${yr}</text>`));
-  const i25 = years.indexOf(2025);
+  const i25 = years.indexOf(M.LAST);
   g += `<rect x="${x(i25)}" y="${P.t}" width="${x(years.length - 1) - x(i25)}" height="${H - P.t - P.b}" fill="#f5e8c9" opacity=".35"/><text x="${x(i25) + 6}" y="${P.t + 12}" style="font-weight:700">Scenario →</text>`;
   for (const s of series) g += `<polyline fill="none" stroke="${s.c}" stroke-width="${s.w || 2.2}" points="${s.v.map((v, i) => x(i) + ',' + y(v)).join(' ')}"/>`;
   return `<svg class="sc-chart" id="${id}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${g}</svg>`;
@@ -532,8 +535,8 @@ function bigChart(id, years, series, f) {
 // ------------------------------------------------------------------ CSV
 function downloadCSV() {
   const V = D.vahan;
-  const head = ['state', 'ev_reg_2025', 'ev_share_2025', 'ev_fleet_2025', 'co2_avoided_2025_t', 'public_stations', 'connectors', 'fast_dc_50kw', 'scenario', 'ev_share_2030', 'ev_fleet_2030', 'co2_avoided_2030_t'];
-  const rows = Object.keys(stateProps).sort().map((s) => { const p = stateProps[s]; const r = M.reg(V, s, 2025, 'all'); return [s, r.ev, (r.tot ? r.ev / r.tot : 0).toFixed(4), Math.round(M.stock(V, P, s, 2025, 'all')), Math.round(M.avoided(V, P, s, 2025, 'all')), p.ev[0], p.ev[1], p.ev[2], P.scenario, M.share(V, P, s, 2030, 'all').toFixed(4), Math.round(M.stock(V, P, s, 2030, 'all')), Math.round(M.avoided(V, P, s, 2030, 'all'))]; });
+  const L0 = M.LAST; const head = ['state', `ev_reg_${L0}`, `ev_share_${L0}`, `ev_fleet_${L0}`, `co2_avoided_${L0}_t`, 'public_stations', 'connectors', 'fast_dc_50kw', 'scenario', 'ev_share_2030', 'ev_fleet_2030', 'co2_avoided_2030_t'];
+  const rows = Object.keys(stateProps).sort().map((s) => { const p = stateProps[s]; const r = M.reg(V, s, M.LAST, 'all'); return [s, r.ev, (r.tot ? r.ev / r.tot : 0).toFixed(4), Math.round(M.stock(V, P, s, M.LAST, 'all')), Math.round(M.avoided(V, P, s, M.LAST, 'all')), p.ev[0], p.ev[1], p.ev[2], P.scenario, M.share(V, P, s, 2030, 'all').toFixed(4), Math.round(M.stock(V, P, s, 2030, 'all')), Math.round(M.avoided(V, P, s, 2030, 'all'))]; });
   const csv = [head, ...rows].map((r) => r.map((c) => (typeof c === 'string' && c.includes(',') ? `"${c}"` : c)).join(',')).join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
@@ -565,13 +568,14 @@ function route() {
     return;
   }
   M.setSegs(D.vahan);
+  S.year = M.LAST;
   pendingView = readHash();
   [...$('#seg').options].forEach((o) => { if (M.NAT_ONLY.includes(o.value)) o.textContent += ' (India total only)'; });
   initMap();
   initControls();
   X.initExtra({ D, M, P, S, stateProps, distProps, $, $$, fmt, big, pct, tonnes, esc, kpi, focusOn, goMap, canonState });
   $('#geo').value = S.geo; $('#geo').onchange({ target: $('#geo') }); $('#layer').value = S.layer; $('#seg').value = S.seg; $('#scenario').value = P.scenario;
-  $('#year').value = S.year; $('#year-v').textContent = S.year;
+  $('#year').value = S.year; $('#year-v').textContent = yLabel(S.year);
   hookMove();
   $$('.page-scroll').forEach((p) => p.insertAdjacentHTML('beforeend', `<footer class="footer"><b>Mobility India</b><span>EV transition and emissions atlas. Data: Vahan (MoRTH), BEE, CEA, Natural Earth, Open-Meteo. Evidence: WRI India, CEEW, ITDP.</span><a href="https://github.com/ambar5ingh/MObility" target="_blank" rel="noopener">Source code and data pipeline</a></footer>`));
   renderWorks($('#works-body'), D.vahan);

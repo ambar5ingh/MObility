@@ -12,6 +12,8 @@ Static web dashboard (MapLibre GL + deck.gl, no build step; street-level CARTO v
 ```
 pip install -r pipeline/requirements.txt
 python pipeline/build_data.py --vahan panel.csv --stations stations.json --ne <natural-earth-dir> --geo <boundaries-dir> --out docs/data
+# Vahan state x vehicle-category Excel exports (2019 onwards) -> vahan.json, with buses and goods by state
+python pipeline/build_vahan_xlsx.py --xlsx pipeline/sources/vahan_xlsx --old docs/data/vahan.json --out docs/data/vahan.json --csv pipeline/sources/vahan_state_category.csv --partial 2026 --asof "23 Dec 2026"
 # charging gaps (gaps.geojson, gaps.json, district gap stats) and metro lines (metro.geojson)
 python pipeline/build_extras.py --data docs/data --metro <metro-orientation-india>/out/cache
 ```

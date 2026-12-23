@@ -7,6 +7,8 @@ export const ALL_SEGS = ['2w', '3w', '4w', 'bus', 'goods'];
 // until then national totals only (V.national_extra), projected in absolute numbers.
 export let NAT_ONLY = [];
 export function setSegs(V) {
+  LAST = Math.min(V.years[V.years.length - 1], HORIZON - 1);
+  PARTIAL = V.partial && V.partial.year === LAST ? V.partial : null;
   NAT_ONLY = ['bus', 'goods'].filter((s) => !V.cols.includes('e' + s) && V.national_extra?.[s]);
   SEGS = ALL_SEGS.filter((s) => V.cols.includes('e' + s) || NAT_ONLY.includes(s));
 }
@@ -30,14 +32,18 @@ export const DEFAULTS = {
 };
 
 export const SCENARIOS = {
-  trend: { name: 'Current trend', short: 'Trend', desc: 'EV share keeps rising at the 2022–2025 pace seen on Vahan, segment by segment.' },
+  trend: { name: 'Current trend', short: 'Trend', desc: 'EV share keeps rising at the pace of the last three years on Vahan, segment by segment.' },
   policy: { name: '30% EV sales by 2030', short: '30% goal', desc: 'National goal of ~30% EV sales by 2030: 2W 35%, 3W 75%, cars 20% (CEEW recommends embedding this with segment sub-targets).' },
   ambitious: { name: 'EV30@30 ambition', short: 'Ambitious', desc: 'NITI Aayog-style ambition: 2W and 3W 80%, private cars 30% of new sales by 2030.' },
 };
 const TARGETS = { policy: { '2w': 0.35, '3w': 0.75, '4w': 0.20, bus: 0.25, goods: 0.05 }, ambitious: { '2w': 0.80, '3w': 0.80, '4w': 0.30, bus: 0.40, goods: 0.10 } };
 
 const IDX = { '2w': 0, '3w': 2, '4w': 4, bus: 6, goods: 8 };
-export const LAST = 2025, HORIZON = 2030;
+export let LAST = 2025;
+export const HORIZON = 2030;
+// latest Vahan year (may be a part year: V.partial)
+export const YL = () => LAST + (PARTIAL ? ' (to date)' : '');
+export let PARTIAL = null;
 
 export function reg(V, state, year, seg) {
   if (NAT_ONLY.includes(seg)) return { ev: state ? 0 : (V.national_extra[seg][year] || 0), tot: 0 };

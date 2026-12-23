@@ -2,8 +2,8 @@
 
 export const INFO = {
   layer: ['Choropleth layer', 'Registration layers come from Vahan and are state level. Charging layers come from the BEE public charging station list (to 26 Oct 2025) and also work at district level. Scenario layers depend on the pathway and levers.'],
-  segment: ['Vehicle segment', 'Vahan vehicle classes grouped into two-wheelers, three-wheelers (including e-rickshaws and e-carts) and cars / passenger four-wheelers. Buses and goods vehicles are not in this panel yet.'],
-  scenario: ['Pathway to 2030', 'Each state moves from its 2025 EV share towards the national 2030 target of the pathway, scaled by how far ahead or behind the national average it is today (square-root scaling, capped at 95%).'],
+  segment: ['Vehicle segment', 'Vahan vehicle classes grouped into two-wheelers, three-wheelers (including e-rickshaws and e-carts) cars (LMV + LPV), buses (MPV + HPV) and trucks and goods vehicles (LGV + MGV + HGV), all by state from 2019. 2026 is the year to date.'],
+  scenario: ['Pathway to 2030', 'Each state moves from its latest (2026) EV share towards the national 2030 target of the pathway, scaled by how far ahead or behind the national average it is today (square-root scaling, capped at 95%).'],
   ef: ['Grid emission factor', 'tCO₂ per MWh of electricity generated. Default 0.727 is the CEA CO₂ Baseline Database v20 weighted average for FY 2023-24. The 2030 value is reached linearly from 2026.'],
   loss: ['Grid and charging loss', 'Share of generated electricity lost in transmission, distribution and charging before it reaches the battery. Default 18%.'],
   wtt: ['Fuel upstream (well-to-tank)', 'Adds the emissions of producing and transporting petrol, diesel or CNG to the tailpipe figure, so ICE and EV are both counted from the source. Default +20%.'],
@@ -50,7 +50,7 @@ L_2W = ${T['2w'].life} yr,  L_3W = ${T['3w'].life} yr,  L_car = ${T['4w'].life} 
   <div class="card" id="m-co2"><h2>2. CO₂ avoided</h2>
     <p>Each EV is compared with the ICE vehicle it replaces, over the same distance, counting fuel from well to wheel and electricity at the power plant. The fleet in service during a year is the average of the fleet at its start and end.</p>
     <div class="method-eq">Avoided(t) = Fleet_avg × km/yr × [ ICE_g/km × (1 + WTT) − EV_kWh/km ÷ (1 − loss) × EF_grid(t) ] × displacement
-EF_grid(t) = EF_today for t ≤ 2025, then linear to EF_2030</div>
+EF_grid(t) = EF_today up to the latest Vahan year, then linear to EF_2030</div>
     <table class="tbl"><thead><tr><th>Segment</th><th>ICE comparator</th><th>ICE g CO₂/km (tailpipe)</th><th>EV kWh/km</th><th>km / year (default)</th></tr></thead><tbody>
       <tr><td>Two-wheeler</td><td>${T['2w'].iceLabel}</td><td>${T['2w'].ice}</td><td>${T['2w'].kwh}</td><td>${D.vkt2.toLocaleString('en-IN')}</td></tr>
       <tr><td>Three-wheeler</td><td>${T['3w'].iceLabel}</td><td>${T['3w'].ice}</td><td>${T['3w'].kwh}</td><td>${D.vkt3.toLocaleString('en-IN')} (× ${D.disp3}% displacing ICE)</td></tr>
@@ -60,11 +60,11 @@ EF_grid(t) = EF_today for t ≤ 2025, then linear to EF_2030</div>
     <p>Petrol emits about 2.31 kg CO₂ per litre, diesel 2.68 kg per litre and CNG about 2.75 kg per kg when burned. Grid factor default ${D.ef} tCO₂/MWh is the CEA CO₂ Baseline Database v20 weighted average for FY 2023-24 (${A('https://www.saurenergy.com/solar-energy-news/ceas-co2-baseline-database-impact-of-re-on-indian-grid-emissions-intensity', 'reported Jan 2025')}); 2030 default ${D.ef30} reflects the renewable build-out and is a lever, not a forecast. Loss ${D.loss}% covers T&amp;D and charging. Upstream fuel +${D.wtt}%.</p>
     <p><b>Benchmark.</b> WRI estimates about 10 Mt CO₂ avoided by Indian EVs from 2020 to 2024. With default levers this model gives about 5 Mt for 2020–2024 and a fleet of 5.4 million EVs at the end of 2024 (WRI: nearly 5 million). The CO₂ gap comes from conservative defaults: only 70% of e-3Ws are counted as replacing an ICE auto, buses and goods vehicles are excluded, and the grid factor is held at today's level for past years. Three-wheelers dominate because they drive 3–4× more than private vehicles.</p></div>
   <div class="card" id="m-scen"><h2>3. Scenarios to 2030</h2>
-    <p>Total registrations in each state and segment grow at the market growth rate (default ${D.growth}%/yr). The EV share follows a smooth S-curve from its 2025 value to a 2030 value:</p>
-    <div class="method-eq">share_2030(s, g) = min(95%, max(share_2025(s,g), Target_g × √(share_2025(s,g) / share_2025(India,g))))
+    <p>Total registrations in each state and segment grow at the market growth rate (default ${D.growth}%/yr). The EV share follows a smooth S-curve from its latest value (2026, year to date) to a 2030 value:</p>
+    <div class="method-eq">share_2030(s, g) = min(95%, max(share_now(s,g), Target_g × √(share_now(s,g) / share_now(India,g))))
 relative position capped between 0.25× and 3× the national share</div>
     <table class="tbl"><thead><tr><th>Pathway</th><th>2W</th><th>3W</th><th>Cars</th><th>Basis</th></tr></thead><tbody>
-      <tr><td>Current trend</td><td colspan="3">2025 share + 5 × average yearly gain 2022–2025 (Vahan)</td><td>Momentum only</td></tr>
+      <tr><td>Current trend</td><td colspan="3">latest share + average yearly gain over the last three years (Vahan), carried to 2030</td><td>Momentum only</td></tr>
       <tr><td>30% EV sales by 2030</td><td>35%</td><td>75%</td><td>20%</td><td>National 30% goal with segment sub-targets (CEEW recommendation)</td></tr>
       <tr><td>EV30@30 ambition</td><td>80%</td><td>80%</td><td>30%</td><td>NITI Aayog ambition widely cited for 2030</td></tr></tbody></table></div>
   <div class="card" id="m-chg"><h2>4. Charging infrastructure</h2>
@@ -83,7 +83,8 @@ relative position capped between 0.25× and 3× the national share</div>
     <p>Petrol and diesel prices are retail prices on 11 December 2026 in each state's main city (Dynamite News and HDFC Sky daily price tables); states without a listed city use the average of the 13 cities. Vehicle prices, mileage, CNG price (₹80/kg), home tariff (₹7/kWh), public fast charging (₹20/kWh), upkeep and road tax are indicative assumptions that can be edited on the page. EV road tax is zero where the state policy waives it (CEEW State EV Policy Matrix). Central incentive: PM E-DRIVE e-2W support up to ₹5,000 (extended to FY2028); support for L5 e-3W ended in December 2025. State purchase incentives are optional because many have lapsed or reached their caps. Insurance, financing, resale and battery replacement are not included.</p></div>
   <div class="card" id="m-lim"><h2>8. Limits</h2><ul>
     <li>Vahan does not cover Telangana for most years before 2024 and a few other states joined late, so their early fleet is undercounted. Vahan is revised as RTOs upload late records; this panel is the 2026 vintage.</li>
-    <li>Buses and goods vehicles use India totals from Vahan as reported for CY2024–2025 (Autocar Pro, Jan 2026). Their fleet starts in 2024 and has no state split.</li>
+    <li>2019–2026 come from Vahan state × vehicle-category exports (2026 is the year to date, downloaded 23 Dec 2026, so its counts are a few percent short of a full year). 2015–2018 for 2W, 3W and cars come from the earlier class-level panel, whose car definition is slightly narrower, so there is a small step in car totals in 2019. Buses and trucks start in 2019, so e-buses registered earlier are left out of the fleet.</li>
+    <li>Buses and goods use Vahan categories, so buses include school, staff and private buses, and goods include light pickups.</li>
     <li>No scrappage curve, rebound effect or change in kilometres driven by fuel type. E-rickshaw displacement is uncertain, so it is a lever.</li>
     <li>Grid factor is national, not state-wise or hourly; actual benefits are larger where charging happens on solar-rich daytime grids.</li>
     <li>Roads and rail are Natural Earth 1:10m (major corridors only), not the full national highway network.</li></ul></div>`;
@@ -91,10 +92,10 @@ relative position capped between 0.25× and 3× the national share</div>
 
 export function renderSources(el) {
   const rows = [
-    ['snap', 'Vahan dashboard (MoRTH)', 'Monthly EV and total registrations by state and vehicle class, 2015–2025, grouped into 2W, 3W and cars.', A('https://vahan.parivahan.gov.in/vahan4dashboard/', 'vahan.parivahan.gov.in') + ' · extracted by ' + A('https://github.com/niranjan6030/ev-policy-impact', 'niranjan6030/ev-policy-impact')],
+    ['snap', 'Vahan dashboard (MoRTH)', 'EV and all-fuel registrations by state and vehicle category for 2019–2026 (2026 to date), exported from the Vahan dashboard; 2015–2018 for 2W, 3W and cars from a monthly class-level panel.', A('https://vahan.parivahan.gov.in/vahan4dashboard/', 'vahan.parivahan.gov.in') + ' (Excel exports in pipeline/sources/vahan_xlsx) · 2015–2018 via ' + A('https://github.com/niranjan6030/ev-policy-impact', 'niranjan6030/ev-policy-impact')],
     ['snap', 'BEE public charging stations', '29,184 public stations, 39,640 chargers, data to 26 Oct 2025; operator, power, connector and vehicle class.', A('https://beeindia.gov.in/', 'Bureau of Energy Efficiency') + ' · parsed by ' + A('https://github.com/shrinivas-sn/ev-charging-stations-api', 'shrinivas-sn/ev-charging-stations-api')],
     ['live', 'Open-Meteo Air Quality API', 'Current PM2.5, PM10 and NO₂ for 60 largest cities, fetched in your browser each time the layer is turned on (CAMS model, hourly).', A('https://open-meteo.com/en/docs/air-quality-api', 'open-meteo.com')],
-    ['snap', 'Electric buses and goods vehicles', 'India e-bus and e-truck registrations, CY2024–2025 (Vahan, as analysed by Autocar Pro).', A('https://www.autocarpro.in/analysis/ev-sales-in-india-hit-record-227-million-in-cy2025-all-4-segments-scale-new-highs-130452', 'Autocar Pro, Jan 2026')],
+    ['snap', 'Electric buses and goods vehicles', 'Now from the Vahan state exports above (buses = MPV + HPV; goods = LGV + MGV + HGV). Cross-checked against India totals for CY2024–2025 (Autocar Pro).', A('https://www.autocarpro.in/analysis/ev-sales-in-india-hit-record-227-million-in-cy2025-all-4-segments-scale-new-highs-130452', 'Autocar Pro, Jan 2026')],
     ['snap', 'CEA CO₂ Baseline Database v20', 'Weighted average grid emission factor 0.727 tCO₂/MWh, FY 2023-24.', A('https://cea.nic.in/', 'Central Electricity Authority')],
     ['snap', 'Natural Earth 1:10m', 'Major roads, railways and populated places (cities with 300,000+ people).', A('https://www.naturalearthdata.com/', 'naturalearthdata.com')],
     ['snap', 'State and district boundaries', 'INDIA_DISTRICTS GeoJSON (791 districts) from the INDIAN-SHAPEFILES collection by datta07; state outlines dissolved from the districts.', A('https://github.com/datta07/INDIAN-SHAPEFILES', 'github.com/datta07/INDIAN-SHAPEFILES')],
