@@ -196,7 +196,7 @@ export class MobilityMap {
       m.addSource('gaps', { type: 'geojson', data: D.gapsGeo });
       m.addLayer({ id: 'gap-line', type: 'line', source: 'gaps', layout: { 'line-cap': 'round' },
         paint: { 'line-color': ['step', ['get', 'd'], '#16a34a', 25, '#f0ab00', 50, '#ea580c', 100, '#b91c1c'], 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 2.2, 10, 6], 'line-opacity': 0.95 } }, m.getLayer('chg-pt') ? 'chg-pt' : undefined);
-      m.on('mousemove', 'gap-line', (e) => { const f = e.features[0]; if (f) this.h.gapTip?.(e.point, f.properties); });
+      m.on('mousemove', 'gap-line', (e) => { if (this.measuring) return; const f = e.features[0]; if (f) this.h.gapTip?.(e.point, f.properties); });
       m.on('mouseleave', 'gap-line', () => this.h.gapTip?.(null));
     }
     if (D.metro && !m.getSource('metro')) {
@@ -204,9 +204,9 @@ export class MobilityMap {
       m.addLayer({ id: 'metro-casing', type: 'line', source: 'metro', filter: ['==', ['get', 'kind'], 'line'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2.5, 14, 8] } });
       m.addLayer({ id: 'metro-line', type: 'line', source: 'metro', filter: ['==', ['get', 'kind'], 'line'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['coalesce', ['get', 'colour'], '#e11d48'], 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1.5, 14, 5] } });
       m.addLayer({ id: 'metro-st', type: 'circle', source: 'metro', minzoom: 10, filter: ['==', ['get', 'kind'], 'station'], paint: { 'circle-color': '#fff', 'circle-stroke-color': '#111', 'circle-stroke-width': 1.5, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 2, 15, 5] } });
-      m.on('click', 'metro-line', (e) => { const f = e.features[0]; if (f) new maplibregl.Popup({ maxWidth: '260px' }).setLngLat(e.lngLat).setHTML(`<b>${String(f.properties.name).replace(/[<>&]/g, '')}</b><br>${String(f.properties.network || f.properties.city).replace(/[<>&]/g, '')}<br><small>© OpenStreetMap contributors</small>`).addTo(m); });
-      m.on('mouseenter', 'metro-line', () => (m.getCanvas().style.cursor = 'pointer'));
-      m.on('mouseleave', 'metro-line', () => (m.getCanvas().style.cursor = ''));
+      m.on('click', 'metro-line', (e) => { if (this.measuring) return; const f = e.features[0]; if (f) new maplibregl.Popup({ maxWidth: '260px' }).setLngLat(e.lngLat).setHTML(`<b>${String(f.properties.name).replace(/[<>&]/g, '')}</b><br>${String(f.properties.network || f.properties.city).replace(/[<>&]/g, '')}<br><small>© OpenStreetMap contributors</small>`).addTo(m); });
+      m.on('mouseenter', 'metro-line', () => { if (!this.measuring) m.getCanvas().style.cursor = 'pointer'; });
+      m.on('mouseleave', 'metro-line', () => { if (!this.measuring) m.getCanvas().style.cursor = ''; });
     }
   }
 
@@ -222,6 +222,7 @@ export class MobilityMap {
     const clear = () => { if (hov) m.setFeatureState(hov, { hover: false }); hov = null; this.h.tip(null); };
     for (const id of ['st-fill', 'di-fill']) {
       m.on('mousemove', id, (e) => {
+        if (this.measuring) return;
         if (m.queryRenderedFeatures(e.point, { layers: ['chg-pt'] }).length) return;
         const f = e.features[0]; if (!f) return;
         const src = id === 'st-fill' ? 'states' : 'districts';
@@ -230,15 +231,17 @@ export class MobilityMap {
         this.h.tip(e.point, src === 'states' ? 'state' : 'district', f.id);
         m.getCanvas().style.cursor = 'pointer';
       });
-      m.on('mouseleave', id, () => { clear(); m.getCanvas().style.cursor = ''; });
+      m.on('mouseleave', id, () => { clear(); if (!this.measuring) m.getCanvas().style.cursor = ''; });
       m.on('click', id, (e) => {
+        if (this.measuring) return;
         if (m.queryRenderedFeatures(e.point, { layers: ['chg-pt'] }).length) return;
         const f = e.features[0]; if (f) this.h.click(id === 'st-fill' ? 'state' : 'district', f.id);
       });
     }
-    m.on('mouseenter', 'chg-pt', () => (m.getCanvas().style.cursor = 'pointer'));
-    m.on('mouseleave', 'chg-pt', () => (m.getCanvas().style.cursor = ''));
+    m.on('mouseenter', 'chg-pt', () => { if (!this.measuring) m.getCanvas().style.cursor = 'pointer'; });
+    m.on('mouseleave', 'chg-pt', () => { if (!this.measuring) m.getCanvas().style.cursor = ''; });
     m.on('click', 'chg-pt', (e) => {
+      if (this.measuring) return;
       const f = e.features[0]; if (!f) return;
       new maplibregl.Popup({ closeButton: true, maxWidth: '280px' }).setLngLat(f.geometry.coordinates).setHTML(this.h.stationHTML(f.properties.i)).addTo(m);
     });

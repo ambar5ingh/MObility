@@ -2,6 +2,7 @@ import * as M from './model.js';
 import { INFO, renderWorks, renderMethod, renderSources } from './pages.js';
 import { MobilityMap, CHG_COLORS } from './map.js';
 import * as X from './extra.js';
+import { Measure } from './measure.js';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -577,6 +578,7 @@ function route() {
   $('#geo').value = S.geo; $('#geo').onchange({ target: $('#geo') }); $('#layer').value = S.layer; $('#seg').value = S.seg; $('#scenario').value = P.scenario;
   $('#year').value = S.year; $('#year-v').textContent = yLabel(S.year);
   hookMove();
+  new Measure(MM, $('#measure'), $('#btn-measure'));
   $$('.page-scroll').forEach((p) => p.insertAdjacentHTML('beforeend', `<footer class="footer"><b>Mobility India</b><span>EV transition and emissions atlas. Data: Vahan (MoRTH), BEE, CEA, Natural Earth, Open-Meteo. Evidence: WRI India, CEEW, ITDP.</span><a href="https://github.com/ambar5ingh/MObility" target="_blank" rel="noopener">Source code and data pipeline</a></footer>`));
   renderWorks($('#works-body'), D.vahan);
   renderMethod($('#method-body'), M);
