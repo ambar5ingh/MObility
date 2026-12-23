@@ -31,10 +31,10 @@ export class MobilityMap {
     this.D = data; this.h = handlers;
     this.opts = { choro: true, chg: true, fast: false, car: false, hex: false, heat: false, nh: true, rail: false, bldg: true, city: false, gap: false, metro: false, shade: false, terrain: true, geo: 'state' };
     this.colors = { state: {}, district: {} };
-    this.base = 'light';
+    this.base = 'clear';
     this.is3d = false;   // 2D by default; only the 3D tilt button turns on pitch
     this.map = new maplibregl.Map({
-      container: el, style: STYLES.light, bounds: INDIA, fitBoundsOptions: { padding: this.pad() },
+      container: el, style: STYLES.clear, bounds: INDIA, fitBoundsOptions: { padding: this.pad() },
       maxZoom: 20, minZoom: 3, attributionControl: false, dragRotate: true, maxPitch: 70,
     });
     this.map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Vahan (MoRTH) · BEE · Natural Earth · Open-Meteo · Basemap: OpenFreeMap / CARTO, © OpenStreetMap contributors' }));
