@@ -13,7 +13,7 @@ export const INDIA = [[68, 6.5], [97.5, 36.5]];
 export class MobilityMap {
   constructor(el, data, handlers) {
     this.D = data; this.h = handlers;
-    this.opts = { choro: true, chg: true, fast: false, car: false, hex: false, heat: false, nh: true, rail: false, bldg: false, city: false, geo: 'state' };
+    this.opts = { choro: true, chg: true, fast: false, car: false, hex: false, heat: false, nh: true, rail: false, bldg: false, city: false, gap: false, metro: false, geo: 'state' };
     this.colors = { state: {}, district: {} };
     this.base = 'light';
     this.is3d = false;   // 2D by default; only the 3D tilt button turns on pitch
@@ -75,6 +75,7 @@ export class MobilityMap {
         'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 8, 0, 12, 1.2],
       },
     });
+    this.addLazy();
     // 3D buildings from the basemap's OpenMapTiles source, where it has one
     const vs = Object.entries(m.getStyle().sources).find(([, s]) => s.type === 'vector');
     if (vs) {
@@ -84,6 +85,36 @@ export class MobilityMap {
     this.bindEvents();
     this.apply();
     this.paint();
+  }
+
+  // charging-gap corridor pieces and metro lines are loaded only when first switched on
+  async ensure(kind) {
+    const key = kind === 'gap' ? 'gapsGeo' : 'metro';
+    this._pend = this._pend || {};
+    if (this._pend[key]) return;
+    this._pend[key] = 1;
+    this.D[key] = await fetch(kind === 'gap' ? 'data/gaps.geojson' : 'data/metro.geojson').then((r) => r.json());
+    this.addLazy(); this.apply();
+  }
+  addLazy() {
+    const m = this.map, D = this.D;
+    if (!m.getSource('states')) return;
+    if (D.gapsGeo && !m.getSource('gaps')) {
+      m.addSource('gaps', { type: 'geojson', data: D.gapsGeo });
+      m.addLayer({ id: 'gap-line', type: 'line', source: 'gaps', layout: { 'line-cap': 'round' },
+        paint: { 'line-color': ['step', ['get', 'd'], '#16a34a', 25, '#f0ab00', 50, '#ea580c', 100, '#b91c1c'], 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 2.2, 10, 6], 'line-opacity': 0.95 } }, m.getLayer('chg-pt') ? 'chg-pt' : undefined);
+      m.on('mousemove', 'gap-line', (e) => { const f = e.features[0]; if (f) this.h.gapTip?.(e.point, f.properties); });
+      m.on('mouseleave', 'gap-line', () => this.h.gapTip?.(null));
+    }
+    if (D.metro && !m.getSource('metro')) {
+      m.addSource('metro', { type: 'geojson', data: D.metro });
+      m.addLayer({ id: 'metro-casing', type: 'line', source: 'metro', filter: ['==', ['get', 'kind'], 'line'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2.5, 14, 8] } });
+      m.addLayer({ id: 'metro-line', type: 'line', source: 'metro', filter: ['==', ['get', 'kind'], 'line'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['coalesce', ['get', 'colour'], '#e11d48'], 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1.5, 14, 5] } });
+      m.addLayer({ id: 'metro-st', type: 'circle', source: 'metro', minzoom: 10, filter: ['==', ['get', 'kind'], 'station'], paint: { 'circle-color': '#fff', 'circle-stroke-color': '#111', 'circle-stroke-width': 1.5, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 2, 15, 5] } });
+      m.on('click', 'metro-line', (e) => { const f = e.features[0]; if (f) new maplibregl.Popup({ maxWidth: '260px' }).setLngLat(e.lngLat).setHTML(`<b>${String(f.properties.name).replace(/[<>&]/g, '')}</b><br>${String(f.properties.network || f.properties.city).replace(/[<>&]/g, '')}<br><small>© OpenStreetMap contributors</small>`).addTo(m); });
+      m.on('mouseenter', 'metro-line', () => (m.getCanvas().style.cursor = 'pointer'));
+      m.on('mouseleave', 'metro-line', () => (m.getCanvas().style.cursor = ''));
+    }
   }
 
   stationsGeo() {
@@ -137,6 +168,9 @@ export class MobilityMap {
     ['st-fill', 'st-hl'].forEach((id) => this.vis(id, st)); ['di-fill', 'di-line', 'di-hl'].forEach((id) => this.vis(id, di));
     this.vis('st-line', true);
     this.vis('chg-pt', o.chg); this.vis('chg-heat', o.heat);
+    this.vis('gap-line', o.gap); ['metro-casing', 'metro-line', 'metro-st'].forEach((id) => this.vis(id, o.metro));
+    if (o.gap && !this.D.gapsGeo) this.ensure('gap');
+    if (o.metro && !this.D.metro) this.ensure('metro');
     this.vis('nh-line', o.nh); this.vis('nh-glow', o.nh); this.vis('rail-line', o.rail); this.vis('bldg-3d', o.bldg);
     const flt = ['all'];
     if (o.fast) flt.push(['>=', ['get', 'kw'], 50]);

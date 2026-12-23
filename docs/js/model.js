@@ -141,3 +141,22 @@ export function share(V, L, state, year, seg) {
   const r = year > LAST ? projReg(V, L, state, year, seg) : reg(V, state, year, seg);
   return r.tot ? r.ev / r.tot : 0;
 }
+
+// ------------------------------------------------------------------ health: tailpipe pollutants avoided
+// g/km for the petrol, CNG or diesel vehicle an EV replaces. ARAI (2010) emission factors as tabulated by
+// TERI (Air pollutant emission inventory, Ch. 6, Table 18), post-2005/2010 vintages. See Methodology.
+export const HEALTH_EF = {
+  '2w': { pm: 0.003, nox: 0.25, src: '2W petrol 4-stroke, post-2010' },
+  '3w': { pm: 0.015, nox: 0.53, src: '3W petrol/CNG 4-stroke, post-2005' },
+  '4w': { pm: 0.005, nox: 0.04, src: 'car petrol, post-2010 (PM < 0.005 reported as 0.00)' },
+  bus: { pm: 0.39, nox: 8.35, src: 'heavy-duty diesel, post-2010' },
+  goods: { pm: 0.06, nox: 0.52, src: 'light-duty diesel truck, post-2010' },
+};
+// tonnes of PM (exhaust, ~all PM2.5) or NOx avoided in `year`
+export function pollutant(V, L, state, year, seg, k) {
+  if (seg === 'all') return SEGS.reduce((a, s) => a + pollutant(V, L, state, year, s, k), 0);
+  const fleet = (stock(V, L, state, year - 1, seg) + stock(V, L, state, year, seg)) / 2;
+  const vkt = { '2w': L.vkt2, '3w': L.vkt3, '4w': L.vkt4, bus: L.vktb, goods: L.vktg }[seg];
+  const disp = seg === '3w' ? L.disp3 / 100 : 1;
+  return (fleet * vkt * HEALTH_EF[seg][k] * disp) / 1e6;
+}

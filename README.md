@@ -12,7 +12,11 @@ Static web dashboard (MapLibre GL + deck.gl, no build step; street-level CARTO v
 ```
 pip install -r pipeline/requirements.txt
 python pipeline/build_data.py --vahan panel.csv --stations stations.json --ne <natural-earth-dir> --geo <boundaries-dir> --out docs/data
+# charging gaps (gaps.geojson, gaps.json, district gap stats) and metro lines (metro.geojson)
+python pipeline/build_extras.py --data docs/data --metro <metro-orientation-india>/out/cache
 ```
+
+Pages: Map (year slider with play, shareable links via "Copy link"), Compare states, Charging gaps, EV cost calculator, Policies, Scenarios (incl. PM2.5/NOx avoided), State report card (`#/report?s=Kerala`, print to PDF), What works, Methodology, Sources. Policy, fuel-price and emission-factor tables live in `docs/js/extra.js` and `docs/js/model.js` with their sources.
 
 Run locally: `cd docs && python -m http.server` and open http://localhost:8000.
 
