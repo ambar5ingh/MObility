@@ -1,19 +1,35 @@
 // MapLibre GL street-level map with deck.gl hexagons. Light street basemap by default.
 /* global maplibregl, deck */
 
+// OpenFreeMap (free, no key, OpenMapTiles schema, OSM data) first; CARTO as the fallback if a style can't load.
 const STYLES = {
-  dark: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+  light: 'https://tiles.openfreemap.org/styles/positron',
+  clear: 'https://tiles.openfreemap.org/styles/liberty',
   streets: 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json',
-  light: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
+  dark: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
 };
-const BLANK = { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#f2f2f0' } }] };
+const FALLBACK = { light: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json', clear: 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json' };
+// Overture Maps buildings (OSM + Microsoft + Google footprints, ODbL) as PMTiles; releases are kept ~60 days, so the
+// latest one is looked up from the public bucket listing at run time.
+const OVERTURE = 'https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com';
+// AWS Terrain Tiles (Mapzen terrarium encoding; SRTM / GMTED), open data on AWS
+const TERRAIN = 'https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png';
+if (window.pmtiles && !window.__pmt) { window.__pmt = new pmtiles.Protocol(); maplibregl.addProtocol('pmtiles', window.__pmt.tile); }
+async function overtureBuildings() {
+  try {
+    const xml = await fetch(OVERTURE + '/?list-type=2&prefix=tiles/&delimiter=/').then((r) => r.text());
+    const rel = [...xml.matchAll(/<Prefix>tiles\/([0-9-.]+)\/<\/Prefix>/g)].map((m) => m[1]).sort().pop();
+    return rel ? `pmtiles://${OVERTURE}/tiles/${rel}/buildings.pmtiles` : null;
+  } catch (e) { return null; }
+}
+const BLANK = { version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf', sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#f2f2f0' } }] };
 export const CHG_COLORS = { slow: '#2563eb', dc: '#7c3aed', fast: '#dc2626' };
 export const INDIA = [[68, 6.5], [97.5, 36.5]];
 
 export class MobilityMap {
   constructor(el, data, handlers) {
     this.D = data; this.h = handlers;
-    this.opts = { choro: true, chg: true, fast: false, car: false, hex: false, heat: false, nh: true, rail: false, bldg: false, city: false, gap: false, metro: false, geo: 'state' };
+    this.opts = { choro: true, chg: true, fast: false, car: false, hex: false, heat: false, nh: true, rail: false, bldg: true, city: false, gap: false, metro: false, shade: false, terrain: true, geo: 'state' };
     this.colors = { state: {}, district: {} };
     this.base = 'light';
     this.is3d = false;   // 2D by default; only the 3D tilt button turns on pitch
@@ -21,14 +37,16 @@ export class MobilityMap {
       container: el, style: STYLES.light, bounds: INDIA, fitBoundsOptions: { padding: this.pad() },
       maxZoom: 20, minZoom: 3, attributionControl: false, dragRotate: true, maxPitch: 70,
     });
-    this.map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Vahan (MoRTH) · BEE · Natural Earth · Open-Meteo' }));
+    this.map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Vahan (MoRTH) · BEE · Natural Earth · Open-Meteo · Basemap: OpenFreeMap / CARTO, © OpenStreetMap contributors' }));
     this.map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
     this.map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
     this.styleFailed = false;
     this.map.on('error', (e) => {
       // basemap unreachable (offline, blocked): carry on with a plain dark background
       if (!this.styleFailed && !this.map.isStyleLoaded() && /style|Failed to fetch|NetworkError/i.test(String(e?.error?.message || e?.error || ''))) {
-        this.styleFailed = true; this.map.setStyle(BLANK);
+        const next = FALLBACK[this.base] && !this.usedFallback ? FALLBACK[this.base] : BLANK;
+        if (next === BLANK) this.styleFailed = true; else this.usedFallback = true;
+        setTimeout(() => this.map.setStyle(next, { diff: false }), 0);
       }
     });
     this.map.on('style.load', () => this.addLayers());
@@ -36,25 +54,47 @@ export class MobilityMap {
     this.map.addControl(this.overlay);
     this.aqMarkers = [];
     this.cityMarkers = [];
+    this.terrainOn = false;
+    overtureBuildings().then((u) => {
+      this.ovtUrl = u; if (!u) return;
+      const tryAdd = (n) => { if (this.map.getSource('states')) { this.addBuildings(); this.apply(); } else if (n < 60) setTimeout(() => tryAdd(n + 1), 500); };
+      tryAdd(0);
+    });
   }
   pad() { return window.innerWidth > 900 ? { left: 340, top: 80, right: 30, bottom: 30 } : 20; }
   fitIndia() { this.map.fitBounds(INDIA, { padding: this.pad(), pitch: this.is3d ? 45 : 0, bearing: 0, duration: 900 }); }
 
   setBase(name) {
-    this.base = name; this.styleFailed = false;
-    this.map.setStyle(name === 'none' ? BLANK : STYLES[name]);
+    this.base = name; this.styleFailed = false; this.usedFallback = false;
+    this.map.setStyle(name === 'none' ? BLANK : STYLES[name], { diff: false });
   }
   firstSymbol() { const l = this.map.getStyle().layers.find((x) => x.type === 'symbol'); return l && l.id; }
 
+  // keep India's borders as this dashboard draws them: hide the basemap's national and disputed boundary lines
+  tameBasemap() {
+    const m = this.map;
+    for (const l of m.getStyle().layers) {
+      if (l['source-layer'] === 'boundary') m.setFilter(l.id, ['all', ['>=', ['to-number', ['get', 'admin_level'], 0], 3], ['!=', ['get', 'disputed'], 1], ['!', ['has', 'claimed_by']]]);
+      if (l.type === 'fill-extrusion' || (l['source-layer'] === 'building' && l.type === 'fill' && /3d/i.test(l.id))) m.setLayoutProperty(l.id, 'visibility', 'none');
+    }
+  }
+  textFont() {
+    const l = this.map.getStyle().layers.find((x) => x.type === 'symbol' && x.layout?.['text-font'] && !Array.isArray(x.layout['text-font'][0]));
+    const f = l?.layout['text-font'];
+    return Array.isArray(f) ? f.filter((x) => typeof x === 'string' && !/italic/i.test(x)).slice(0, 2) : ['Noto Sans Regular'];
+  }
   addLayers() {
     const m = this.map, D = this.D, before = this.firstSymbol();
+    if (m.getSource('states')) return;
+    if (!this.styleFailed) this.tameBasemap();
     const dark = this.base === 'dark';
     m.addSource('states', { type: 'geojson', data: D.states, promoteId: 'state' });
     m.addSource('districts', { type: 'geojson', data: D.districts, promoteId: 'id' });
     const fillOp = ['interpolate', ['linear'], ['zoom'], 4, dark ? 0.78 : 0.7, 7, 0.5, 10, 0.18, 13, 0];
     for (const [id, src] of [['st', 'states'], ['di', 'districts']]) {
       m.addLayer({ id: id + '-fill', type: 'fill', source: src, paint: { 'fill-color': ['coalesce', ['feature-state', 'c'], dark ? '#2a2a2d' : '#ddd'], 'fill-opacity': fillOp } }, before);
-      m.addLayer({ id: id + '-line', type: 'line', source: src, paint: { 'line-color': dark ? 'rgba(255,255,255,.28)' : 'rgba(0,0,0,.25)', 'line-width': ['interpolate', ['linear'], ['zoom'], 4, id === 'st' ? 0.7 : 0.3, 9, id === 'st' ? 1.6 : 0.9] } }, before);
+      if (id === 'st') m.addLayer({ id: 'st-casing', type: 'line', source: src, layout: { 'line-join': 'round' }, paint: { 'line-color': dark ? '#000' : '#fff', 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 2.2, 9, 4.5], 'line-opacity': 0.9 } }, before);
+      m.addLayer({ id: id + '-line', type: 'line', source: src, layout: { 'line-join': 'round' }, paint: { 'line-color': dark ? 'rgba(255,255,255,.55)' : id === 'st' ? '#4b5563' : 'rgba(0,0,0,.28)', 'line-width': ['interpolate', ['linear'], ['zoom'], 4, id === 'st' ? 0.9 : 0.3, 9, id === 'st' ? 2 : 0.9] } }, before);
       m.addLayer({ id: id + '-hl', type: 'line', source: src, paint: { 'line-color': '#111', 'line-width': ['case', ['boolean', ['feature-state', 'hover'], false], 2.5, 0] } });
     }
     m.addSource('roads', { type: 'geojson', data: D.roads });
@@ -82,9 +122,58 @@ export class MobilityMap {
       m.addLayer({ id: 'bldg-3d', type: 'fill-extrusion', source: vs[0], 'source-layer': 'building', minzoom: 14,
         paint: { 'fill-extrusion-color': dark ? '#2b2f3a' : '#d9d4c7', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': 0.85 } }, 'chg-pt');
     }
+    // state names (own layer, so labels follow this dashboard's boundaries)
+    if (m.getStyle().glyphs) {
+      m.addSource('st-label', { type: 'geojson', data: this.stateLabels() });
+      m.addLayer({ id: 'st-label', type: 'symbol', source: 'st-label', maxzoom: 7.5,
+        layout: { 'text-field': ['get', 'n'], 'text-font': this.textFont(), 'text-size': ['interpolate', ['linear'], ['zoom'], 4, 10, 7, 14], 'text-transform': 'uppercase', 'text-letter-spacing': 0.06, 'text-max-width': 7, 'text-padding': 4 },
+        paint: { 'text-color': dark ? '#e5e7eb' : '#1f2937', 'text-halo-color': dark ? '#000' : '#fff', 'text-halo-width': 1.6 } });
+    }
+    m.addSource('dem', { type: 'raster-dem', tiles: [TERRAIN], encoding: 'terrarium', tileSize: 256, maxzoom: 14, attribution: 'Terrain: AWS Terrain Tiles (SRTM, GMTED)' });
+    m.addSource('dem-hs', { type: 'raster-dem', tiles: [TERRAIN], encoding: 'terrarium', tileSize: 256, maxzoom: 14 });
+    m.addLayer({ id: 'hillshade', type: 'hillshade', source: 'dem-hs', layout: { visibility: 'none' }, paint: { 'hillshade-exaggeration': 0.35, 'hillshade-shadow-color': '#6b6b6b', 'hillshade-highlight-color': '#ffffff', 'hillshade-accent-color': '#8a8a8a' } }, m.getLayer('st-fill') ? 'st-fill' : before);
+    this.addBuildings();
     this.bindEvents();
     this.apply();
     this.paint();
+    this.setTerrain(this.is3d && this.opts.terrain !== false);
+  }
+  stateLabels() {
+    const feats = [];
+    for (const f of this.D.states.features) {
+      // label at the centre of the largest polygon's bounding box, nudged to the polygon's vertex mean
+      const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+      let best = null, ba = -1;
+      for (const p of polys) { const r = p[0]; let a = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += (r[j][0] - r[i][0]) * (r[j][1] + r[i][1]); if (Math.abs(a) > ba) { ba = Math.abs(a); best = r; } }
+      let cx = 0, cy = 0, A = 0;
+      for (let i = 0, j = best.length - 1; i < best.length; j = i++) { const c = best[j][0] * best[i][1] - best[i][0] * best[j][1]; A += c; cx += (best[j][0] + best[i][0]) * c; cy += (best[j][1] + best[i][1]) * c; }
+      feats.push({ type: 'Feature', properties: { n: f.properties.state.replace(' And ', ' & ').replace('Dadra & Nagar Haveli & Daman & Diu', 'DNH & DD') }, geometry: { type: 'Point', coordinates: [cx / (3 * A), cy / (3 * A)] } });
+    }
+    return { type: 'FeatureCollection', features: feats };
+  }
+  // Overture building footprints, extruded; heights where known, else from floors, else ~2 floors
+  addBuildings() {
+    const m = this.map;
+    if (!this.ovtUrl || m.getSource('ovt') || !m.getSource('states')) return;
+    const dark = this.base === 'dark';
+    m.addSource('ovt', { type: 'vector', url: this.ovtUrl, attribution: 'Buildings: Overture Maps Foundation (OSM, Microsoft, Google; ODbL)' });
+    const h = ['case', ['has', 'height'], ['to-number', ['get', 'height'], 7], ['has', 'num_floors'], ['*', ['to-number', ['get', 'num_floors'], 2], 3.2], 7];
+    m.addLayer({ id: 'ovt-flat', type: 'fill', source: 'ovt', 'source-layer': 'building', minzoom: 13, paint: { 'fill-color': dark ? '#2b2f3a' : '#dcd7cb', 'fill-outline-color': dark ? '#3b4050' : '#c2bcae', 'fill-opacity': 0.9 } }, m.getLayer('chg-pt') ? 'chg-pt' : undefined);
+    m.addLayer({ id: 'ovt-3d', type: 'fill-extrusion', source: 'ovt', 'source-layer': 'building', minzoom: 13,
+      paint: { 'fill-extrusion-color': ['interpolate', ['linear'], h, 0, dark ? '#30343f' : '#e4dfd3', 15, dark ? '#3c4252' : '#d3cdbf', 40, dark ? '#4d5568' : '#b9b2a1', 120, dark ? '#6b7489' : '#8f8878'],
+        'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 13, 0, 14.5, h], 'fill-extrusion-base': ['case', ['has', 'min_height'], ['to-number', ['get', 'min_height'], 0], 0], 'fill-extrusion-opacity': 0.9, 'fill-extrusion-vertical-gradient': true } }, m.getLayer('chg-pt') ? 'chg-pt' : undefined);
+  }
+  // relief in 3D, for regional views; at street level (zoom 12.5+) buildings take over and terrain is switched off
+  setTerrain(want) {
+    const m = this.map; this.terrainWanted = want;
+    const on = want && m.getZoom() < 12.5;
+    this.terrainOn = want;
+    if (!m.getSource('dem')) return;
+    if (!this._tz) { this._tz = true; m.on('zoomend', () => { if (this.terrainWanted) this.setTerrain(true); }); }
+    const has = !!m.getTerrain();
+    if (has !== on) try { m.setTerrain(on ? { source: 'dem', exaggeration: 1.4 } : null); } catch (e) { /* terrain unsupported */ }
+    this.vis('hillshade', on || this.opts.shade);
+    if (m.setSky) try { m.setSky(on ? { 'sky-color': '#cfe3f5', 'horizon-color': '#f4f1ea', 'fog-color': '#f4f1ea', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.7, 'fog-ground-blend': 0.2 } : {}); } catch (e) { /* older style spec */ }
   }
 
   // charging-gap corridor pieces and metro lines are loaded only when first switched on
@@ -171,7 +260,12 @@ export class MobilityMap {
     this.vis('gap-line', o.gap); ['metro-casing', 'metro-line', 'metro-st'].forEach((id) => this.vis(id, o.metro));
     if (o.gap && !this.D.gapsGeo) this.ensure('gap');
     if (o.metro && !this.D.metro) this.ensure('metro');
-    this.vis('nh-line', o.nh); this.vis('nh-glow', o.nh); this.vis('rail-line', o.rail); this.vis('bldg-3d', o.bldg);
+    this.vis('nh-line', o.nh); this.vis('nh-glow', o.nh); this.vis('rail-line', o.rail);
+    // buildings: Overture footprints flat in 2D, extruded in 3D; basemap OSM buildings only if Overture is unavailable
+    const ovt = !!m.getSource('ovt');
+    this.vis('ovt-flat', ovt && o.bldg && !this.is3d); this.vis('ovt-3d', ovt && o.bldg && this.is3d);
+    this.vis('bldg-3d', !ovt && o.bldg);
+    this.vis('hillshade', this.terrainOn || o.shade);
     const flt = ['all'];
     if (o.fast) flt.push(['>=', ['get', 'kw'], 50]);
     if (o.car) flt.push(['==', ['get', 'car'], 1]);
@@ -220,6 +314,12 @@ export class MobilityMap {
     const pad = window.innerWidth > 900 ? { left: 340, top: 90, right: 410, bottom: 30 } : 20;
     this.map.fitBounds([[a, b], [c, d]], { padding: pad, maxZoom: 11, duration: 900 });
   }
-  tilt() { this.is3d = !this.is3d; this.map.easeTo({ pitch: this.is3d ? 55 : 0, bearing: this.is3d ? -15 : 0, duration: 800 }); return this.is3d; }
+  tilt() {
+    this.is3d = !this.is3d;
+    this.setTerrain(this.is3d && this.opts.terrain !== false);
+    this.apply();
+    this.map.easeTo({ pitch: this.is3d ? 55 : 0, bearing: this.is3d ? -15 : 0, duration: 800 });
+    return this.is3d;
+  }
   flyStreet(lng, lat) { this.map.flyTo({ center: [lng, lat], zoom: 16, pitch: this.is3d ? 60 : 0, bearing: this.is3d ? -20 : 0, duration: 3000 }); }
 }

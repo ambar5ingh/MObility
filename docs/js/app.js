@@ -117,7 +117,7 @@ function initControls() {
   initSearch();
   initInfo();
 }
-const OV = { 'ov-chg': 'chg', 'ov-chg-fast': 'fast', 'ov-chg-car': 'car', 'ov-hex': 'hex', 'ov-heat': 'heat', 'ov-gap': 'gap', 'ov-nh': 'nh', 'ov-rail': 'rail', 'ov-metro': 'metro', 'ov-bldg': 'bldg', 'ov-city': 'city', 'ov-choro': 'choro' };
+const OV = { 'ov-chg': 'chg', 'ov-chg-fast': 'fast', 'ov-chg-car': 'car', 'ov-hex': 'hex', 'ov-heat': 'heat', 'ov-gap': 'gap', 'ov-nh': 'nh', 'ov-rail': 'rail', 'ov-metro': 'metro', 'ov-bldg': 'bldg', 'ov-shade': 'shade', 'ov-city': 'city', 'ov-choro': 'choro' };
 // ------------------------------------------------------------------ year player
 let playT = null;
 function stopPlay() { if (playT) { clearInterval(playT); playT = null; $('#year-play').textContent = '▶'; $('#year-play').classList.remove('on'); } }
@@ -159,7 +159,7 @@ function readHash() {
 function applyHashView(q) {
   if (!q) return false;
   if (q.get('ov') != null) { const on = q.get('ov').split(','); for (const id in OV) { const el = $('#' + id); el.checked = on.includes(OV[id]); MM.opts[OV[id]] = el.checked; } MM.apply(); ovSummary(); }
-  if (q.get('b') && q.get('b') !== MM.base && ['light', 'streets', 'dark', 'none'].includes(q.get('b'))) { $('#basemap').value = q.get('b'); MM.setBase(q.get('b')); }
+  if (q.get('b') && q.get('b') !== MM.base && ['light', 'clear', 'streets', 'dark', 'none'].includes(q.get('b'))) { $('#basemap').value = q.get('b'); MM.setBase(q.get('b')); }
   if (q.get('t') === '1' && !MM.is3d) $('#btn-3d').classList.toggle('on', MM.tilt());
   const v = (q.get('v') || '').split(',').map(Number);
   if (v.length === 3 && v.every(isFinite)) { MM.map.jumpTo({ center: [v[0], v[1]], zoom: v[2], pitch: MM.is3d ? 50 : 0 }); return true; }
@@ -210,14 +210,14 @@ function leversChanged() {
   renderScenarios();
 }
 function ovSummary() {
-  const names = { 'ov-chg': 'Charging', 'ov-hex': '3D hexagons', 'ov-heat': 'Heatmap', 'ov-gap': 'Gaps', 'ov-nh': 'Corridors', 'ov-rail': 'Rail', 'ov-metro': 'Metro', 'ov-bldg': '3D buildings', 'ov-city': 'Cities', 'ov-aq': 'Air quality' };
+  const names = { 'ov-chg': 'Charging', 'ov-hex': '3D hexagons', 'ov-heat': 'Heatmap', 'ov-gap': 'Gaps', 'ov-nh': 'Corridors', 'ov-rail': 'Rail', 'ov-metro': 'Metro', 'ov-bldg': 'Buildings', 'ov-shade': 'Terrain', 'ov-city': 'Cities', 'ov-aq': 'Air quality' };
   const on = Object.keys(names).filter((k) => $('#' + k).checked).map((k) => names[k]);
   $('#ov-sum').textContent = on.length ? on.join(' · ') : 'None';
 }
 
 // ------------------------------------------------------------------ map
 function initMap() {
-  MM = new MobilityMap('map', D, {
+  MM = window.__mm = new MobilityMap('map', D, {
     tip: (pt, kind, k) => {
       const t = $('#tip');
       if (!pt) { t.hidden = true; return; }

@@ -18,6 +18,8 @@ python pipeline/build_vahan_xlsx.py --xlsx pipeline/sources/vahan_xlsx --old doc
 python pipeline/build_extras.py --data docs/data --metro <metro-orientation-india>/out/cache
 ```
 
+Map: OpenFreeMap basemaps (CARTO fallback; basemap national borders hidden), Overture buildings via PMTiles (vendor/pmtiles), AWS terrain tiles in 3D.
+
 Pages: Map (year slider with play, shareable links via "Copy link"), Compare states, Charging gaps, EV cost calculator, Policies, Scenarios (incl. PM2.5/NOx avoided), State report card (`#/report?s=Kerala`, print to PDF), What works, Methodology, Sources. Policy, fuel-price and emission-factor tables live in `docs/js/extra.js` and `docs/js/model.js` with their sources.
 
 Run locally: `cd docs && python -m http.server` and open http://localhost:8000.

@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="css/app.css">
 <script src="vendor/maplibre/maplibre-gl.js"></script>
 <script src="vendor/deck/deck.min.js"></script>
+<script src="vendor/pmtiles/pmtiles.js"></script>
 </head>
 <body>
 <div id="loading" class="loading">
@@ -113,7 +114,7 @@
     <div class="kpis" id="kpis"></div>
     <div class="ov-box"><div class="ov-t">Basemap &amp; layers</div>
       <label class="dd" style="margin-bottom:6px"><select id="basemap" aria-label="Basemap">
-        <option value="light">Light streets</option><option value="streets">Colour streets</option><option value="dark">Dark streets</option><option value="none">No basemap</option></select></label>
+        <option value="light">Light streets</option><option value="clear">Clear streets (more detail)</option><option value="streets">Colour streets</option><option value="dark">Dark streets</option><option value="none">No basemap</option></select></label>
       <details class="multi" id="overlays">
         <summary><span id="ov-sum">Charging stations</span></summary>
         <div class="multi-list">
@@ -128,7 +129,8 @@
           <label><input type="checkbox" id="ov-nh" checked> National corridors (highways)</label>
           <label><input type="checkbox" id="ov-rail"> Railways</label>
           <label><input type="checkbox" id="ov-metro"> Metro lines &amp; stations (6 cities)</label>
-          <label><input type="checkbox" id="ov-bldg"> 3D buildings (zoom in)</label>
+          <label><input type="checkbox" id="ov-bldg" checked> Buildings (zoom in; 3D when tilted)</label>
+          <label><input type="checkbox" id="ov-shade"> Terrain shading (always on in 3D)</label>
           <div class="grp">Context</div>
           <label><input type="checkbox" id="ov-choro" checked> Choropleth (left panel layer)</label>
           <label><input type="checkbox" id="ov-city"> Major cities</label>
