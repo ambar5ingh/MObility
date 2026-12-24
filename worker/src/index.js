@@ -8,6 +8,7 @@ const MAX_CONTEXT = 60000;   // characters of dashboard data
 const MAX_TURNS = 6;         // earlier messages kept
 const MAX_TURN_CHARS = 2000;
 const MAX_OUT = 700;         // tokens in an answer
+const MAX_OUT_REASONING = 2500; // reasoning models think before answering, and that counts too
 
 const SYSTEM = `You are the assistant built into "Mobility India", a public dashboard on India's shift to electric vehicles (EV registrations from Vahan, public charging, charging gaps on highways, state EV policies, a cost calculator, emissions and 2030 scenarios).
 
@@ -78,7 +79,10 @@ export default {
     for (const model of models) {
       try {
         // newer OpenAI-style models take max_completion_tokens; older ones max_tokens
-        const cap = /gemma-4|gpt-oss|glm|qwen3|kimi|nemotron/.test(model) ? { max_completion_tokens: MAX_OUT } : { max_tokens: MAX_OUT };
+        // they also think first unless told not to, so turn thinking off and leave room in case it stays on
+        const cap = /gemma-4|gpt-oss|glm|qwen3|kimi|nemotron/.test(model)
+          ? { max_completion_tokens: MAX_OUT_REASONING, chat_template_kwargs: { enable_thinking: false } }
+          : { max_tokens: MAX_OUT };
         const out = await env.AI.run(model, { messages, ...cap, temperature: 0.2 });
         const answer = clean(textOf(out));
         if (answer) return json({ answer, model, ...(tried.length ? { fallback: tried } : {}) }, 200, headers);

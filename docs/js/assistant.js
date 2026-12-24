@@ -101,6 +101,14 @@ export function buildContext() {
     const sb = M.share(V, P, s, L, 'bus'), sg = M.share(V, P, s, L, 'goods');
     out.push(`${s}: ${n0(m.ev)}; ${p1(m.share)}; ${p1(m.s2w)}/${p1(m.s3w)}/${p1(m.s4w)}/${p1(sb)}/${p1(sg)}; ${n0(m.fleet)}; ${n0(m.co2)}; ${n0(m.st)}; ${n0(m.fast)}; ${p1(m.cov)}; ${p1(m.s30)}; ${pol ? `${pol.name} (${pol.date})` : 'none listed'}`);
   }
+  // ready-made rankings (small models are poor at sorting long tables)
+  const ms = Object.keys(stateProps).map((s) => { try { return [s, X.stateMetrics(s)]; } catch { return null; } }).filter(Boolean);
+  const rank = (label, f, fmt, k = 6) => { const r = ms.filter(([, m]) => f(m) != null && isFinite(f(m))).sort((a, b) => f(b[1]) - f(a[1])); out.push(`RANKING ${label} ${L}: highest ${r.slice(0, k).map(([s, m]) => `${s} ${fmt(f(m))}`).join(', ')}; lowest ${r.slice(-3).reverse().map(([s, m]) => `${s} ${fmt(f(m))}`).join(', ')}.`); };
+  rank('EV share of new registrations (all segments)', (m) => m.share, p1);
+  rank('EVs registered', (m) => m.ev, n0);
+  rank('2W EV share', (m) => m.s2w, p1); rank('3W EV share', (m) => m.s3w, p1); rank('car EV share', (m) => m.s4w, p1);
+  rank('public charging stations', (m) => m.st, n0); rank('fast DC stations', (m) => m.fast, n0);
+  rank('EVs on the road', (m) => m.fleet, n0); rank('2030 scenario EV share', (m) => m.s30, p1);
   // state growth history, EV share all segments
   out.push('STATE EV SHARE BY YEAR (all segments, ' + V.years.slice(-6).join(', ') + '):');
   for (const s of Object.keys(stateProps).sort()) out.push(`${s}: ${V.years.slice(-6).map((y) => { const r = M.reg(V, s, y, 'all'); return r.tot ? p1(r.ev / r.tot) : '–'; }).join(', ')}`);
