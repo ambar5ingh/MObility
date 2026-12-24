@@ -11,7 +11,8 @@ export function initAssistant(ctx) {
   endpoint = (q || document.querySelector('meta[name="ai-endpoint"]')?.content || '').trim().replace(/\/+$/, '');
   if (!/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)/.test(endpoint)) return;
   const btn = document.getElementById('btn-ai'), panel = document.getElementById('ai-panel');
-  btn.hidden = false;
+  // show the button only once the Worker answers as the assistant (not, say, a static copy of the site)
+  fetch(endpoint + '/', { headers: { Accept: 'application/json' } }).then((r) => r.json()).then((j) => { if (j && j.service === 'mobility-ai') btn.hidden = false; }).catch(() => {});
   btn.onclick = () => toggle(!panel.classList.contains('open'));
   panel.querySelector('.ai-close').onclick = () => toggle(false);
   panel.querySelector('form').onsubmit = (e) => { e.preventDefault(); ask(); };
