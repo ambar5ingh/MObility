@@ -92,7 +92,7 @@ for a in A:
   stat[q]+=1
   if best: out.append([a['city'].strip(),round(best[1],4),round(best[0],4),a['state'],a['district'],q])
 print(stat,len(out))
-json.dump(out,open('matched.json','w'))
+
 
 # ---- pass 2: fuzzy within district
 import difflib, numpy as np
@@ -130,7 +130,7 @@ for a in A:
     rp=gs[0].representative_point(); final.append([a['city'].strip(),round(rp.y,4),round(rp.x,4),a['state'],a['district'],'d']); fixed['d']+=1
   else: fixed['x']+=1
 print(fixed,len(final))
-json.dump(final,open('final.json','w'))
+
 
 # ---- pass 3: leftovers by name parts statewide; sanity-check 'w'
 def statewide(name, sg):
@@ -155,7 +155,7 @@ for o in final:
   gs=[g for s_,g in DGK.get(skel(norm(o[4])),[])]
   if gs and min(g.distance(Point(o[2],o[1])) for g in gs)>0.4: o[5]='d?'
 print(collections.Counter(o[5] for o in final),len(final))
-json.dump(final,open('final.json','w'))
+
 
 MAN={'North Guwahati':(26.197,91.72,'m'),'Daman':(20.414,72.832,'m'),'Diu':(20.714,70.987,'m'),'Municipal Corporation Of Delhi':(28.6139,77.209,'m'),
 'Nanded Waghala':(19.1383,77.321,'m'),'Osmanabad':(18.186,76.042,'m'),'Muktsar':(30.474,74.516,'m'),'Sirhind Fatehgarh Sahib':(30.643,76.385,'m'),
@@ -173,7 +173,7 @@ for o in final:
     if not gs: o[5]='w'; continue
     rp=gs[0].representative_point(); o[1],o[2]=round(rp.y,4),round(rp.x,4); o[5]='d'
 print('FINAL',collections.Counter(o[5] for o in final),len(final))
-json.dump(final,open('final.json','w'))
+
 
 OLD=json.load(open(D+'cities.json'))
 oldk={}
@@ -188,7 +188,7 @@ for o in final:
       if o[5]!='m' or abs(o[1]-la)+abs(o[2]-lo)>0.3: ov+=1
       o[1],o[2],o[5]=la,lo,'m'; break
 print('override',ov, collections.Counter(o[5] for o in final))
-json.dump(final,open('final.json','w'))
+
 
 # ---- write the compact file the dashboard loads
 seen=set();rows=[];sts=sorted({o[3] for o in final})
