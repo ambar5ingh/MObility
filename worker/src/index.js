@@ -74,16 +74,19 @@ export default {
 
     const models = (env.MODELS || '@cf/meta/llama-3.1-8b-instruct-fp8-fast').split(',').map((s) => s.trim()).filter(Boolean);
     let lastErr = '';
+    const tried = [];
     for (const model of models) {
       try {
         // newer OpenAI-style models take max_completion_tokens; older ones max_tokens
         const cap = /gemma-4|gpt-oss|glm|qwen3|kimi|nemotron/.test(model) ? { max_completion_tokens: MAX_OUT } : { max_tokens: MAX_OUT };
         const out = await env.AI.run(model, { messages, ...cap, temperature: 0.2 });
         const answer = clean(textOf(out));
-        if (answer) return json({ answer, model }, 200, headers);
-        lastErr = 'empty answer';
+        if (answer) return json({ answer, model, ...(tried.length ? { fallback: tried } : {}) }, 200, headers);
+        lastErr = 'empty answer: ' + JSON.stringify(out).slice(0, 300);
+        tried.push(model + ': ' + lastErr);
       } catch (e) {
         lastErr = String(e?.message || e);
+        tried.push(model + ': ' + lastErr.slice(0, 300));
         // daily free allocation used up: no point trying another model
         if (/neuron|quota|limit|4006|capacity/i.test(lastErr)) {
           return json({ error: 'The free daily AI allowance is used up. It resets at 05:30 India time (00:00 UTC).' }, 429, headers);
@@ -91,6 +94,6 @@ export default {
       }
     }
     console.log('AI error', lastErr);
-    return json({ error: 'The AI model did not answer. Please try again in a minute.' }, 502, headers);
+    return json({ error: 'The AI model did not answer. Please try again in a minute.', tried }, 502, headers);
   },
 };
