@@ -16,6 +16,7 @@ python pipeline/build_data.py --vahan panel.csv --stations stations.json --ne <n
 python pipeline/build_vahan_xlsx.py --xlsx pipeline/sources/vahan_xlsx --old docs/data/vahan.json --out docs/data/vahan.json --csv pipeline/sources/vahan_state_category.csv --partial 2026 --asof "23 Dec 2026"
 # charging gaps (gaps.geojson, gaps.json, district gap stats) and metro lines (metro.geojson)
 python pipeline/build_extras.py --data docs/data --metro <metro-orientation-india>/out/cache
+python pipeline/build_ascent_cities.py --fetch   # all ASCENT cities and towns -> docs/data/ascent_cities.json
 ```
 
 Map: OpenFreeMap basemaps (CARTO fallback; basemap national borders hidden), Overture buildings via PMTiles (vendor/pmtiles), AWS terrain tiles in 3D.

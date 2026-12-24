@@ -54,6 +54,8 @@ async function load() {
   let done = 0;
   const res = await Promise.all(files.map((f) => fetch('data/' + f).then((r) => r.json()).then((j) => { done++; $('#load-bar').style.width = (10 + (90 * done) / files.length) + '%'; return j; })));
   [D.vahan, D.states, D.districts, D.stations, D.roads, D.rail, D.cities, D.gaps] = res;
+  // every city and town in the WRI India ASCENT city master list (optional file)
+  try { const a = await fetch('data/ascent_cities.json').then((r) => r.json()); D.towns = a.rows.map((r) => ({ n: r[0], la: r[1], lo: r[2], st: a.states[r[3]], d: r[4], approx: !!r[5] })); } catch { D.towns = []; }
   for (const f of D.states.features) stateProps[f.properties.state] = f.properties;
   for (const f of D.districts.features) distProps[f.properties.id] = f.properties;
   // district -> state lookup for stations
@@ -111,9 +113,16 @@ function initControls() {
   $('#btn-3d').onclick = (e) => { e.target.classList.toggle('on', MM.tilt()); writeHash(); };
   const MAJOR = ['Delhi', 'Mumbai', 'Bengaluru', 'Chennai', 'Kolkata', 'Hyderabad', 'Pune', 'Ahmedabad', 'Jaipur', 'Lucknow', 'Surat', 'Kochi', 'Chandigarh', 'Indore', 'Bhopal', 'Patna'];
   const byName = Object.fromEntries(D.cities.map((c) => [c[0], c]));
-  const opt = (c) => `<option value="${esc(c[0])}">${esc(c[0])}</option>`;
-  $('#city-jump').innerHTML = `<option value="">Pick a city…</option><optgroup label="Major cities">${MAJOR.filter((n) => byName[n]).map((n) => opt(byName[n])).join('')}</optgroup><optgroup label="All cities (A–Z)">${[...D.cities].sort((x, y) => x[0].localeCompare(y[0])).map(opt).join('')}</optgroup>`;
-  $('#city-jump').onchange = (e) => { const c = byName[e.target.value]; if (c) MM.flyStreet(c[2], c[1]); };
+  const opt = (c) => `<option value="m:${esc(c[0])}">${esc(c[0])}</option>`;
+  const byState = {};
+  D.towns.forEach((t, i) => (byState[t.st] ||= []).push(i));
+  const townOpts = Object.keys(byState).sort().map((st) => `<optgroup label="${esc(st)} (${byState[st].length})">${byState[st].map((i) => `<option value="t:${i}">${esc(D.towns[i].n)}${D.towns[i].approx ? ' (district area)' : ''}</option>`).join('')}</optgroup>`).join('');
+  $('#city-jump').innerHTML = `<option value="">Pick a city…</option><optgroup label="Major cities">${MAJOR.filter((n) => byName[n]).map((n) => opt(byName[n])).join('')}</optgroup>` + (townOpts || `<optgroup label="All cities (A–Z)">${[...D.cities].sort((x, y) => x[0].localeCompare(y[0])).map(opt).join('')}</optgroup>`);
+  $('#city-jump').onchange = (e) => {
+    const v = e.target.value;
+    if (v.startsWith('t:')) flyTown(D.towns[+v.slice(2)]);
+    else { const c = byName[v.slice(2)]; if (c) MM.flyStreet(c[2], c[1]); }
+  };
   document.addEventListener('click', (e) => { const d = $('#overlays'); if (d.open && !d.contains(e.target)) d.open = false; });
   initSearch();
   initInfo();
@@ -192,6 +201,8 @@ function goMap(o) {
 const yLabel = (y) => (M.PARTIAL && y === M.LAST ? y + ' (to date)' : String(y));
 const YRS2 = (yrs) => { const o = [...yrs]; for (let y = yrs[yrs.length - 1] + 1; y <= M.HORIZON; y++) o.push(y); return o; };
 const SSEGS = () => M.SEGS.filter((g) => !M.NAT_ONLY.includes(g));
+// towns placed only at their district centre open at district zoom, not street level
+function flyTown(t) { if (t.approx) MM.map.flyTo({ center: [t.lo, t.la], zoom: 10.5, pitch: 0, bearing: 0, duration: 2500 }); else MM.flyStreet(t.lo, t.la); }
 function flyStreet() { const c = D.cities.find((x) => x[0] === 'Bengaluru'); MM.flyStreet(c ? c[2] : 77.6408, c ? c[1] : 12.9719); }
 function renderLegend2() { render(); }
 function syncLevers() {
@@ -416,19 +427,23 @@ function topOps(pred) {
 }
 
 // ------------------------------------------------------------------ search
-const ALIAS = { Mysuru: 'mysore', Bengaluru: 'bangalore', Mumbai: 'bombay', Kolkata: 'calcutta', Chennai: 'madras', Mangaluru: 'mangalore', Belagavi: 'belgaum', Ballari: 'bellary', Vishakhapatnam: 'visakhapatnam vizag', Haora: 'howrah', Allahabad: 'prayagraj', Thiruvananthapuram: 'trivandrum', Kozhikode: 'calicut', Puducherry: 'pondicherry', Vadodara: 'baroda', Varanasi: 'banaras benares', Kalyan: 'dombivli' };
+const ALIAS = { 'Bruhat Bengaluru Mahanagara Palike': 'bengaluru bangalore bbmp', 'Greater Mumbai': 'mumbai bombay', 'Greater Hyderabad': 'hyderabad ghmc', 'Gvmc Visakhapatnam': 'visakhapatnam vizag', 'Municipal Corporation Of Delhi': 'delhi mcd', 'Jaipur Greater': 'jaipur', 'Jaipur Heritage': 'jaipur', Mysuru: 'mysore', Bengaluru: 'bangalore', Mumbai: 'bombay', Kolkata: 'calcutta', Chennai: 'madras', Mangaluru: 'mangalore', Belagavi: 'belgaum', Ballari: 'bellary', Vishakhapatnam: 'visakhapatnam vizag', Haora: 'howrah', Allahabad: 'prayagraj', Thiruvananthapuram: 'trivandrum', Kozhikode: 'calicut', Puducherry: 'pondicherry', Vadodara: 'baroda', Varanasi: 'banaras benares', Kalyan: 'dombivli' };
 function initSearch() {
   const inp = $('#search'), box = $('#search-results');
-  const items = [...D.cities.map((c) => ({ kind: 'city', key: c, label: c[0], alt: ALIAS[c[0]] || '', sub: 'City · street level' })), ...Object.keys(stateProps).map((s) => ({ kind: 'state', key: s, label: s, sub: 'State' })), ...Object.values(distProps).map((p) => ({ kind: 'district', key: p.id, label: p.d, sub: p.st }))];
+  const townNames = new Set(D.towns.map((t) => t.n.toLowerCase()));
+  const items = [...D.cities.filter((c) => !townNames.has(c[0].toLowerCase())).map((c) => ({ kind: 'city', key: c, label: c[0], alt: ALIAS[c[0]] || '', sub: 'City · street level' })),
+    ...D.towns.map((t) => ({ kind: 'town', key: t, label: t.n, alt: ALIAS[t.n] || '', sub: `${t.d}, ${t.st}${t.approx ? ' · district area' : ''}` })), ...Object.keys(stateProps).map((s) => ({ kind: 'state', key: s, label: s, sub: 'State' })), ...Object.values(distProps).map((p) => ({ kind: 'district', key: p.id, label: p.d, sub: p.st }))];
   inp.oninput = () => {
     const q = inp.value.trim().toLowerCase();
     if (q.length < 2) { box.hidden = true; return; }
-    const hits = items.filter((i) => i.label.toLowerCase().includes(q) || (i.alt && i.alt.includes(q))).slice(0, 10);
+    const rank = (i) => { const l = i.label.toLowerCase(); return l === q ? 0 : l.startsWith(q) ? 1 : (i.alt && i.alt.includes(q)) ? 2 : l.includes(q) ? 3 : 9; };
+    const hits = items.map((i) => [rank(i), i]).filter((x) => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].label.length - b[1].label.length).slice(0, 12).map((x) => x[1]);
     box.innerHTML = hits.map((h, i) => `<button data-i="${i}">${esc(h.label)} <span>${esc(h.sub)}</span></button>`).join('');
     box.hidden = !hits.length;
     $$('#search-results button').forEach((b) => (b.onclick = () => {
       const h = hits[+b.dataset.i]; box.hidden = true; inp.value = h.label;
       if (h.kind === 'city') { MM.flyStreet(h.key[2], h.key[1]); return; }
+      if (h.kind === 'town') { flyTown(h.key); return; }
       if (h.kind === 'district' && S.geo !== 'district') { S.geo = 'district'; $('#geo').value = 'district'; $('#geo').onchange({ target: $('#geo') }); }
       focusOn(h.kind, h.key);
     }));
