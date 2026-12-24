@@ -76,11 +76,11 @@ export function buildContext() {
   out.push(`CURRENT VIEW: layer ${S.layer}, year ${S.year}, segment ${S.seg}, geography ${S.geo}${S.focus ? ', selected ' + JSON.stringify(S.focus) : ''}, scenario "${M.SCENARIOS[P.scenario]?.name}".`);
 
   // national series
-  out.push('INDIA, NEW REGISTRATIONS BY YEAR (EVs / all vehicles / EV share), per segment:');
+  out.push('INDIA, NEW REGISTRATIONS BY YEAR, per segment: "electric X of Y" means X electric vehicles (e.g. e-buses for bus) out of Y vehicles of all fuels registered:');
   for (const y of V.years) {
-    const parts = segs.map((g) => { const r = M.reg(V, null, y, g); return r.tot ? `${g} ${n0(r.ev)}/${n0(r.tot)}/${p1(r.ev / r.tot)}` : null; }).filter(Boolean);
+    const parts = segs.map((g) => { const r = M.reg(V, null, y, g); return r.tot ? `${g} electric ${n0(r.ev)} of ${n0(r.tot)} (${p1(r.ev / r.tot)})` : null; }).filter(Boolean);
     const a = M.reg(V, null, y, 'all');
-    out.push(`${y}${y === L && M.PARTIAL ? ' (to date)' : ''}: all ${n0(a.ev)}/${n0(a.tot)}/${p1(a.tot ? a.ev / a.tot : null)}; ${parts.join('; ')}`);
+    out.push(`${y}${y === L && M.PARTIAL ? ' (to date)' : ''}: all segments electric ${n0(a.ev)} of ${n0(a.tot)} (${p1(a.tot ? a.ev / a.tot : null)}); ${parts.join('; ')}`);
   }
   // national model outputs
   const natFleet = M.stock(V, P, null, L, 'all'), co2 = M.avoided(V, P, null, L, 'all');
