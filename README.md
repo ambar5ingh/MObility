@@ -28,3 +28,16 @@ Run locally: `cd docs && python -m http.server` and open http://localhost:8000.
 ## Vahan refresh
 
 `.github/workflows/vahan-refresh.yml` pulls EV and all-fuel registrations for 2W, 3W, cars, buses and goods vehicles from the Vahan dashboard on the 2nd of every month and commits `pipeline/sources/vahan_panel.csv`. Vahan does not accept connections from GitHub-hosted runners (Dec 2026), so the job only works on a self-hosted runner in India: register one and set the repository variable `VAHAN_RUNNER` to its label. Until then buses and trucks use India totals.
+
+## Ask AI (free, Cloudflare Workers AI)
+
+`worker/` is a Cloudflare Worker that answers questions about the dashboard using a free Workers AI
+model (no API key; it uses the `AI` binding). The dashboard sends the question plus a text summary of
+its own data (`docs/js/assistant.js`), and the Worker tells the model to answer only from it.
+
+Deploy (no command line): Cloudflare dashboard → Workers & Pages → Create application → Import a
+repository → this repo. Project name `mobility-ai`, root directory `worker`, build command empty,
+deploy command `npx wrangler deploy`. Then put the Worker address (`https://mobility-ai.<subdomain>.workers.dev`)
+in `<meta name="ai-endpoint">` in `docs/index.html`; until then the Ask AI button stays hidden.
+Test a deployed Worker before publishing with `?ai=<worker address>` on the dashboard URL.
+Free plan: 10,000 Neurons a day (roughly 100 questions), reset 00:00 UTC.

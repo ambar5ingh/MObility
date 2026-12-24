@@ -3,6 +3,7 @@ import { INFO, renderWorks, renderMethod, renderSources } from './pages.js';
 import { MobilityMap, CHG_COLORS } from './map.js';
 import * as X from './extra.js';
 import { Measure } from './measure.js';
+import { initAssistant } from './assistant.js';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -598,6 +599,7 @@ function route() {
   renderWorks($('#works-body'), D.vahan);
   renderMethod($('#method-body'), M);
   renderSources($('#sources-body'));
+  initAssistant({ D, M, P, S, X, stateProps });
   render();
   renderProfile();
   ovSummary();

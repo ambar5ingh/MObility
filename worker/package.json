@@ -1,0 +1,9 @@
+{
+  "name": "mobility-ai",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Free AI assistant for the Mobility India dashboard (Cloudflare Workers AI)",
+  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev" },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}

@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+  <!-- Address of the AI Worker (worker/ folder). Empty = the Ask AI button stays hidden. -->
+  <meta name="ai-endpoint" content="">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>India Sustainable Mobility Dashboard</title>
 <meta name="claude:search" content="An interactive map dashboard of India's shift to electric and sustainable transport. Users pick state or district layers for EV registrations, charging stations, roads and rail, compare 2030 scenarios and see CO2 avoided. Includes evidence cards, methodology and data source pages.">
@@ -43,6 +45,7 @@
   </nav>
   <div class="header-meta">
     <span class="pill" id="scen-pill">Scenario</span>
+    <button class="btn-ghost btn-ai" id="btn-ai" hidden title="Ask questions about this dashboard">✦ Ask AI</button>
     <button class="btn-ghost" id="btn-link" title="Copy a link that reopens this exact view">Copy link</button>
     <button class="btn-ghost" id="btn-csv" title="Download state results as CSV">CSV</button>
   </div>
@@ -192,5 +195,15 @@
 <footer class="footer" id="footer" hidden></footer>
 <div id="popover" class="popover" role="dialog" hidden></div>
 <script type="module" src="js/app.js"></script>
+
+<aside class="ai-panel" id="ai-panel" aria-hidden="true" aria-label="Ask AI about this dashboard">
+  <div class="ai-head"><div><b>Ask about this dashboard</b><small>Answers come only from the dashboard's data</small></div><button class="ai-close" aria-label="Close">×</button></div>
+  <div class="ai-log" aria-live="polite">
+    <div class="ai-msg assistant">Hi! Ask me about EV sales, charging, policies, costs or the 2030 scenarios on this dashboard.</div>
+    <div class="ai-chips"><button>Which state has the highest EV share?</button><button>How many e-buses were registered this year?</button><button>Where are the biggest highway charging gaps?</button><button>How is CO₂ avoided calculated?</button></div>
+  </div>
+  <form class="ai-form"><textarea rows="2" maxlength="1000" placeholder="Ask a question…" aria-label="Your question"></textarea><button type="submit" aria-label="Send">➤</button></form>
+  <p class="ai-note">Free open model on Cloudflare Workers AI. It can make mistakes, so check numbers on the page.</p>
+</aside>
 </body>
 </html>

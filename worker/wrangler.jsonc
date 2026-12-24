@@ -1,0 +1,18 @@
+{
+  // Cloudflare Worker that answers questions about the Mobility India dashboard.
+  // Deploy: Cloudflare dashboard > Workers & Pages > Create > Import a repository,
+  // root directory "worker". The Worker name there must be "mobility-ai".
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mobility-ai",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "ai": { "binding": "AI" },
+  "vars": {
+    // sites allowed to call the Worker (comma separated)
+    "ALLOWED_ORIGINS": "https://ambar5ingh.github.io,http://localhost:8765,http://127.0.0.1:8765",
+    // free-plan models, tried in order
+    "MODELS": "@cf/google/gemma-4-26b-a4b-it,@cf/meta/llama-3.1-8b-instruct-fp8-fast"
+  },
+  "observability": { "enabled": true }
+}
