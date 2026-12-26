@@ -50,15 +50,13 @@ export class MobilityMap {
       }
     });
     this.map.on('style.load', () => this.addLayers());
-    this.overlay = new deck.MapboxOverlay({ interleaved: false, layers: [] });
-    this.map.addControl(this.overlay);
+    this.overlay = null; // deck.gl canvas, created only while the 3D hexagons are on (an idle one still redraws every frame)
     this.aqMarkers = [];
     this.cityMarkers = [];
     this.terrainOn = false;
     overtureBuildings().then((u) => {
-      this.ovtUrl = u; if (!u) return;
-      const tryAdd = (n) => { if (this.map.getSource('states')) { this.addBuildings(); this.apply(); } else if (n < 60) setTimeout(() => tryAdd(n + 1), 500); };
-      tryAdd(0);
+      // Overture tiles are large and served from the US, so they are fetched only in 3D (see apply)
+      this.ovtUrl = u; if (u && this.is3d) this.apply();
     });
   }
   pad() { return window.innerWidth > 900 ? { left: 340, top: 80, right: 30, bottom: 30 } : 20; }
@@ -78,6 +76,11 @@ export class MobilityMap {
       if (l.type === 'symbol' && /(^|[_-])(state|province)/i.test(l.id)) m.setLayoutProperty(l.id, 'visibility', 'none');
       if (l['source-layer'] === 'boundary') m.setFilter(l.id, ['all', ['>=', ['to-number', ['get', 'admin_level'], 0], 3], ['!=', ['get', 'disputed'], 1], ['!', ['has', 'claimed_by']]]);
       if (l.type === 'fill-extrusion' || (l['source-layer'] === 'building' && l.type === 'fill' && /3d/i.test(l.id))) m.setLayoutProperty(l.id, 'visibility', 'none');
+      // the basemap's shaded-relief raster is mostly hidden under the choropleth but weighs ~8 MB at country zoom
+      if (l.type === 'raster') m.setLayoutProperty(l.id, 'visibility', 'none');
+      // English/Latin names only: skips downloading Urdu, Chinese, Burmese… glyphs for neighbouring countries
+      const tf = l.type === 'symbol' && l.layout?.['text-field'];
+      if (tf && /name/.test(JSON.stringify(tf))) m.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', 'name:en'], ['get', 'name_en'], ['get', 'name:latin'], ['get', 'name']]);
     }
   }
   textFont() {
@@ -123,6 +126,8 @@ export class MobilityMap {
     // 3D buildings from the basemap's OpenMapTiles source, where it has one
     const vs = Object.entries(m.getStyle().sources).find(([, s]) => s.type === 'vector');
     if (vs) {
+      m.addLayer({ id: 'bldg-flat', type: 'fill', source: vs[0], 'source-layer': 'building', minzoom: 13,
+        paint: { 'fill-color': dark ? '#2b2f3a' : '#dcd7cb', 'fill-outline-color': dark ? '#3b4050' : '#c2bcae', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0.5, 15, 0.9] } }, 'chg-pt');
       m.addLayer({ id: 'bldg-3d', type: 'fill-extrusion', source: vs[0], 'source-layer': 'building', minzoom: 14,
         paint: { 'fill-extrusion-color': dark ? '#2b2f3a' : '#d9d4c7', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': 0.85 } }, 'chg-pt');
     }
@@ -162,7 +167,6 @@ export class MobilityMap {
     const dark = this.base === 'dark';
     m.addSource('ovt', { type: 'vector', url: this.ovtUrl, attribution: 'Buildings: Overture Maps Foundation (OSM, Microsoft, Google; ODbL)' });
     const h = ['case', ['has', 'height'], ['to-number', ['get', 'height'], 7], ['has', 'num_floors'], ['*', ['to-number', ['get', 'num_floors'], 2], 3.2], 7];
-    m.addLayer({ id: 'ovt-flat', type: 'fill', source: 'ovt', 'source-layer': 'building', minzoom: 13, paint: { 'fill-color': dark ? '#2b2f3a' : '#dcd7cb', 'fill-outline-color': dark ? '#3b4050' : '#c2bcae', 'fill-opacity': 0.9 } }, m.getLayer('chg-pt') ? 'chg-pt' : undefined);
     m.addLayer({ id: 'ovt-3d', type: 'fill-extrusion', source: 'ovt', 'source-layer': 'building', minzoom: 13,
       paint: { 'fill-extrusion-color': ['interpolate', ['linear'], h, 0, dark ? '#30343f' : '#e4dfd3', 15, dark ? '#3c4252' : '#d3cdbf', 40, dark ? '#4d5568' : '#b9b2a1', 120, dark ? '#6b7489' : '#8f8878'],
         'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 13, 0, 14.5, h], 'fill-extrusion-base': ['case', ['has', 'min_height'], ['to-number', ['get', 'min_height'], 0], 0], 'fill-extrusion-opacity': 0.9, 'fill-extrusion-vertical-gradient': true } }, m.getLayer('chg-pt') ? 'chg-pt' : undefined);
@@ -268,10 +272,14 @@ export class MobilityMap {
     if (o.gap && !this.D.gapsGeo) this.ensure('gap');
     if (o.metro && !this.D.metro) this.ensure('metro');
     this.vis('nh-line', o.nh); this.vis('nh-glow', o.nh); this.vis('rail-line', o.rail);
-    // buildings: Overture footprints flat in 2D, extruded in 3D; basemap OSM buildings only if Overture is unavailable
+    // buildings: in 2D the basemap's own flat buildings (fast, from its CDN); in 3D Overture footprints extruded
+    // (more complete in India), or the basemap's OpenMapTiles buildings if Overture is unavailable
+    const want3d = o.bldg && this.is3d;
+    if (want3d && this.ovtUrl && !m.getSource('ovt')) this.addBuildings();
     const ovt = !!m.getSource('ovt');
-    this.vis('ovt-flat', ovt && o.bldg && !this.is3d); this.vis('ovt-3d', ovt && o.bldg && this.is3d);
-    this.vis('bldg-3d', !ovt && o.bldg);
+    this.vis('ovt-3d', want3d && ovt); this.vis('bldg-3d', want3d && !ovt);
+    this.vis('bldg-flat', o.bldg && !this.is3d);
+    for (const l of m.getStyle().layers) if (l.type === 'fill' && l['source-layer'] === 'building' && l.id !== 'bldg-flat') this.vis(l.id, o.bldg && !this.is3d);
     this.vis('hillshade', this.terrainOn || o.shade);
     const flt = ['all'];
     if (o.fast) flt.push(['>=', ['get', 'kw'], 50]);
@@ -282,7 +290,12 @@ export class MobilityMap {
     this.cities();
   }
   hex() {
-    if (!this.opts.hex) { this.overlay.setProps({ layers: [] }); return; }
+    if (!this.opts.hex) { if (this.overlay) { this.map.removeControl(this.overlay); this.overlay = null; } return; }
+    if (!window.deck) { // deck.gl (1.2 MB) is fetched the first time the hexagons are switched on
+      if (!this._deckLoading) { this._deckLoading = true; const sc = document.createElement('script'); sc.src = 'vendor/deck/deck.min.js'; sc.onload = () => this.hex(); document.head.appendChild(sc); }
+      return;
+    }
+    if (!this.overlay) { this.overlay = new deck.MapboxOverlay({ interleaved: false, layers: [] }); this.map.addControl(this.overlay); }
     const rows = this.D.stations.rows.filter((r) => (!this.opts.fast || r[2] >= 50) && (!this.opts.car || r[3] & 4));
     this.overlay.setProps({
       layers: [new deck.HexagonLayer({
@@ -292,6 +305,7 @@ export class MobilityMap {
       })],
       getTooltip: ({ object }) => object && { text: `${object.count ?? object.points?.length} public charging stations in this 6 km hexagon`, style: { background: '#fff', color: '#000', borderRadius: '8px', fontSize: '12px', padding: '6px 9px' } },
     });
+    this.map.triggerRepaint();
   }
   cities() {
     this.cityMarkers.forEach((mk) => mk.remove()); this.cityMarkers = [];
